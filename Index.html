@@ -1,1 +1,84 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MINI MART</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, sans-serif;
+      color: #243047;
+      background:
+        radial-gradient(circle at 20% 20%, #d9f5e8, transparent 35%),
+        radial-gradient(circle at 80% 80%, #dce8ff, transparent 35%),
+        #f5f7fc;
+    }
+    .card {
+      width: min(90%, 620px);
+      padding: 55px 30px;
+      text-align: center;
+      background: white;
+      border: 1px solid #e7eaf1;
+      border-radius: 30px;
+      box-shadow: 0 25px 80px #26334b18;
+    }
+    .icon { font-size: 70px; }
+    h1 {
+      margin: 12px 0 5px;
+      font-size: clamp(38px, 8vw, 65px);
+      letter-spacing: -4px;
+      font-weight: 1000;
+    }
+    h1 span { color: #5b8def; }
+    p { color: #718096; font-weight: 700; }
+    .play {
+      display: inline-block;
+      margin-top: 25px;
+      padding: 17px 45px;
+      border-radius: 15px;
+      color: white;
+      background: #5b8def;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 17px;
+      box-shadow: 0 6px 0 #3d6fc9;
+      transition: .2s;
+    }
+    .play:hover { transform: translateY(-3px); }
+    .features {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 30px;
+    }
+    .features span {
+      background: #f1f5fb;
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="icon">🏪</div>
+    <h1>MINI<span>MART</span></h1>
+    <p>Start small. Stock up. Build your supermarket empire.</p>
+    <a class="play" href="game.html">▶ PLAY GAME</a>
+    <div class="features">
+      <span>🛒 Shop simulator</span>
+      <span>💰 Earn money</span>
+      <span>⭐ Upgrade your store</span>
+      <span>📦 Manage stock</span>
+    </div>
+  </main>
+</body>
+</html>
