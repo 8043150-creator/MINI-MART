@@ -4,88 +4,195 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MINI MART — Store Simulator</title>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<title>MINI MART - Supermarket Simulator</title>
 <style>
-:root {
-  --blue:#5b8def;--green:#42bd91;--yellow:#ffd166;
-  --ink:#243047;--muted:#718096;--line:#e7eaf1;
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap');
+
+:root{
+  --blue:#648ef1;
+  --blue-dark:#416dce;
+  --green:#43b98b;
+  --yellow:#ffd166;
+  --ink:#263449;
+  --muted:#8793a5;
+  --line:#e9edf3;
+  --bg:#f3f5f9;
 }
+
 *{box-sizing:border-box}
-body{margin:0;background:#f2f5fb;color:var(--ink);font-family:Nunito,Arial,sans-serif}
-button{font:inherit;cursor:pointer;border:0;font-weight:900}
-.game{max-width:1450px;margin:auto;padding:16px;display:grid;grid-template-columns:225px minmax(0,1fr) 260px;gap:15px}
-.panel{background:white;border:1px solid var(--line);border-radius:19px;box-shadow:0 10px 30px #26334b12}
-.brand{padding:20px}
-.logo{font-size:25px;font-weight:1000}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:Nunito,sans-serif;
+}
+button{font-family:inherit;cursor:pointer;border:0;font-weight:900}
+button:active{transform:scale(.97)}
+.game{
+  max-width:1500px;
+  margin:auto;
+  padding:15px;
+  display:grid;
+  grid-template-columns:210px minmax(0,1fr) 255px;
+  gap:15px;
+}
+.panel{
+  background:white;
+  border:1px solid var(--line);
+  border-radius:18px;
+  box-shadow:0 5px 20px #26344908;
+}
+.brand{padding:19px}
+.logo{font-size:25px;font-weight:1000;letter-spacing:-1px}
 .logo span{color:var(--blue)}
-.tag,.muted{color:var(--muted);font-size:11px;font-weight:900}
-.nav{padding:10px;margin-top:12px;display:grid;gap:7px}
-.nav button{padding:12px;text-align:left;border-radius:12px;background:white;color:#58657a}
-.nav button.active,.nav button:hover{background:#edf3ff;color:#3972dc}
-.levelbox,.card{padding:16px;margin-top:12px}
-.center{display:flex;flex-direction:column;gap:14px;min-width:0}
-.topbar{padding:15px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.stats{display:flex;gap:8px;flex-wrap:wrap}
-.pill{background:#f3f6fb;padding:9px 12px;border-radius:11px;font-size:12px;font-weight:1000}
-.money{background:#eafff5;color:#16875d}
-.store{position:relative;overflow:hidden;border-radius:22px;border:1px solid #b6d8cc;background:#c9e8dc}
-canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
-.storetitle{position:absolute;top:13px;left:14px;background:#ffffffdf;padding:9px 13px;border-radius:12px;font-weight:1000}
-.storestatus{position:absolute;right:14px;top:13px;background:#eafff5;color:#16875d;padding:9px;border-radius:10px;font-size:11px;font-weight:1000}
-.storehint{position:absolute;bottom:12px;left:14px;background:#ffffffdf;padding:8px 11px;border-radius:10px;font-size:11px;font-weight:900}
+.tag{font-size:10px;color:var(--muted);font-weight:900;letter-spacing:1px}
+.nav{padding:9px;margin-top:12px;display:grid;gap:5px}
+.nav button{
+  background:white;color:#667287;text-align:left;
+  padding:12px;border-radius:11px;font-size:13px;
+}
+.nav button:hover,.nav button.active{
+  background:#edf3ff;color:var(--blue-dark);
+}
+.levelbox{padding:16px;margin-top:12px}
+.levelrow{display:flex;justify-content:space-between;font-weight:900;font-size:13px}
+.bar{height:9px;background:#edf0f5;border-radius:20px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--green);width:0%;transition:.3s}
+.muted{font-size:11px;color:var(--muted);font-weight:800}
+.center{display:flex;flex-direction:column;gap:13px;min-width:0}
+.topbar{padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.topbar b{font-size:19px}
+.stats{display:flex;gap:7px;flex-wrap:wrap}
+.pill{background:#f1f4f9;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:1000}
+.pill.money{background:#e8faf1;color:#18845e}
+.store{
+  position:relative;
+  overflow:hidden;
+  background:#c5e5d9;
+  border:1px solid #b6d7ca;
+  border-radius:20px;
+}
+canvas{width:100%;height:auto;display:block}
+.storetitle,.storestatus,.storehint{
+  position:absolute;
+  background:#ffffffed;
+  border-radius:10px;
+  padding:9px 12px;
+  font-size:11px;
+  font-weight:1000;
+  box-shadow:0 3px 12px #26344915;
+}
+.storetitle{top:12px;left:12px}
+.storestatus{top:12px;right:12px;color:#18845e}
+.storehint{bottom:12px;left:12px}
+.controls{
+  display:flex;flex-wrap:wrap;gap:7px;
+  margin-top:8px;justify-content:center;
+}
+.key{
+  background:white;border:1px solid #e1e6ed;
+  border-radius:7px;padding:5px 9px;
+  font-size:10px;font-weight:1000;color:#627087;
+}
 .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.action{padding:12px;border-radius:12px;background:var(--blue);color:white;box-shadow:0 4px 0 #3d6fc9}
-.action.green{background:var(--green);box-shadow:0 4px 0 #25966d}
-.action.yellow{background:var(--yellow);color:#684a00;box-shadow:0 4px 0 #e4b64c}
+.action{
+  padding:12px;border-radius:11px;
+  color:white;background:var(--blue);
+  box-shadow:0 4px 0 var(--blue-dark);
+}
+.action.green{background:var(--green);box-shadow:0 4px 0 #26966c}
+.action.yellow{background:var(--yellow);color:#715400;box-shadow:0 4px 0 #dfb64c}
 .action:active{transform:translateY(3px);box-shadow:none}
-.title{font-size:15px;font-weight:1000;margin-bottom:12px}
-.product{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #f0f2f6}
+.card{padding:15px}
+.title{font-size:14px;font-weight:1000;margin-bottom:12px}
+.product{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 0;border-bottom:1px solid #f0f2f6;
+}
 .product:last-child{border:0}
-.prodicon{font-size:21px;background:#f3f6fb;padding:7px;border-radius:10px}
+.prodicon{font-size:20px;background:#f1f5fa;padding:7px;border-radius:10px}
 .prodinfo{flex:1;font-size:12px;font-weight:1000}
 .stock{font-size:10px;color:var(--muted)}
-.stock.low{color:#e16c58}
-.smallbtn{background:#edf3ff;color:#3972dc;border-radius:9px;padding:7px}
-.task{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee;font-size:12px;font-weight:900}
-.bar{height:9px;background:#edf0f5;border-radius:20px;overflow:hidden;margin-top:10px}
-.bar i{display:block;background:var(--green);height:100%;width:0%;transition:.3s}
-.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;background:#25334c;color:white;padding:13px 20px;border-radius:12px;z-index:10;transition:.2s;font-weight:900;pointer-events:none}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-.modalback{position:fixed;inset:0;background:#17243c99;display:none;place-items:center;padding:15px;z-index:5}
+.stock.low{color:#e16d5c}
+.smallbtn{background:#edf3ff;color:var(--blue-dark);padding:7px 10px;border-radius:8px}
+.task{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eee;font-size:11px;font-weight:900}
+.log{font-size:11px;color:var(--muted);line-height:1.9}
+.right{display:flex;flex-direction:column;gap:12px}
+.modalback{
+  position:fixed;inset:0;background:#17243c99;
+  display:none;place-items:center;padding:15px;z-index:20;
+}
 .modalback.show{display:grid}
-.modal{background:white;border-radius:20px;padding:22px;width:min(520px,100%);max-height:85vh;overflow:auto}
+.modal{
+  background:white;border-radius:20px;padding:22px;
+  width:min(550px,100%);max-height:85vh;overflow:auto;
+  box-shadow:0 25px 80px #17243c44;
+}
 .modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
-.modalhead h2{margin:0}
-.close{background:#edf0f5;padding:9px 13px;border-radius:10px}
+.modalhead h2{margin:0;font-size:20px}
+.close{background:#edf1f6;padding:9px 13px;border-radius:9px}
 .shopgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.shopitem{border:1px solid var(--line);padding:13px;border-radius:14px}
-.shopitem p{font-size:11px;color:var(--muted);min-height:28px}
-.shopitem button{width:100%;padding:10px;border-radius:10px;background:#edf3ff;color:#3972dc}
-.log{font-size:11px;color:var(--muted);line-height:1.8}
-@media(max-width:1050px){.game{grid-template-columns:190px 1fr}.right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.right .card{margin:0}}
-@media(max-width:680px){.game{display:flex;flex-direction:column;padding:9px}.brand{padding:12px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px}.levelbox{display:none}.topbar{align-items:flex-start;flex-direction:column}.right{display:flex;flex-direction:column}.actions{grid-template-columns:1fr}.shopgrid{grid-template-columns:1fr 1fr}}
+.shopitem{border:1px solid var(--line);padding:13px;border-radius:13px}
+.shopitem .emoji{font-size:27px}
+.shopitem b{font-size:13px}
+.shopitem p{font-size:11px;color:var(--muted);min-height:27px}
+.shopitem button{width:100%;padding:10px;border-radius:9px;background:#edf3ff;color:var(--blue-dark)}
+.toast{
+  position:fixed;bottom:20px;left:50%;
+  transform:translate(-50%,20px);
+  background:#263449;color:white;
+  padding:12px 19px;border-radius:12px;
+  font-size:13px;font-weight:900;
+  opacity:0;transition:.25s;z-index:30;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.mobilecontrols{display:none;gap:8px;justify-content:center;margin-top:8px}
+.mobilecontrols button{
+  width:48px;height:45px;border-radius:12px;
+  background:white;border:1px solid var(--line);
+  font-size:18px;color:var(--ink);
+}
+@media(max-width:1050px){
+ .game{grid-template-columns:180px 1fr}
+ .right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}
+}
+@media(max-width:650px){
+ .game{display:flex;flex-direction:column;padding:8px}
+ .brand{padding:11px}
+ .nav{display:flex;overflow-x:auto}
+ .nav button{white-space:nowrap}
+ .levelbox{display:none}
+ .topbar{align-items:flex-start;flex-direction:column}
+ .right{display:flex;flex-direction:column}
+ .actions{grid-template-columns:1fr}
+ .shopgrid{grid-template-columns:1fr 1fr}
+ .storehint{font-size:9px}
+ .mobilecontrols{display:flex}
+}
 </style>
 </head>
+
 <body>
 <div class="game">
 
 <aside>
  <section class="panel brand">
   <div class="logo">MINI<span>MART</span> ✦</div>
-  <div class="tag">YOUR LITTLE SHOP EMPIRE</div>
+  <div class="tag">YOUR SUPERMARKET EMPIRE</div>
  </section>
+
  <nav class="panel nav">
   <button class="active" data-page="store">🏪 Store</button>
   <button data-page="stock">📦 Stockroom</button>
   <button data-page="shop">🛒 Upgrades</button>
   <button data-page="stats">📊 Statistics</button>
  </nav>
+
  <section class="panel levelbox">
-  <b>⭐ Store level <span id="level">1</span></b>
+  <div class="levelrow"><span>⭐ Store level</span><span id="level">1</span></div>
   <div class="bar"><i id="xpbar"></i></div>
-  <p class="muted" id="xptext">0 / 100 XP</p>
-  <p class="muted">TIP: Keep your shelves stocked to make more money!</p>
+  <div class="muted" id="xptext">0 / 100 XP</div>
+  <p class="muted">Grow your store to unlock more upgrades!</p>
  </section>
 </aside>
 
@@ -93,7 +200,7 @@ canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
  <header class="panel topbar">
   <div>
    <div class="muted" id="daylabel">MONDAY · DAY 1</div>
-   <b style="font-size:20px">Good morning, Boss! 👋</b>
+   <b>Welcome back, Boss! 👋</b>
   </div>
   <div class="stats">
    <div class="pill money">💵 $<span id="cash">250</span></div>
@@ -105,9 +212,23 @@ canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
  <section class="store">
   <div class="storetitle">🏪 MINI MART · MAIN FLOOR</div>
   <div class="storestatus" id="status">● STORE OPEN</div>
-  <canvas id="scene" width="900" height="570"></canvas>
-  <div class="storehint">🧍 Customers are shopping automatically!</div>
+  <canvas id="scene" width="1000" height="650"></canvas>
+  <div class="storehint" id="hint">WASD / Arrow Keys to walk · E to interact</div>
  </section>
+
+ <div class="controls">
+  <span class="key">W A S D — MOVE</span>
+  <span class="key">E — INTERACT</span>
+  <span class="key">SHIFT — RUN</span>
+ </div>
+
+ <div class="mobilecontrols">
+  <button data-key="ArrowLeft">←</button>
+  <button data-key="ArrowUp">↑</button>
+  <button data-key="ArrowDown">↓</button>
+  <button data-key="ArrowRight">→</button>
+  <button id="mobileinteract">E</button>
+ </div>
 
  <section class="panel card">
   <div class="title">⚡ QUICK ACTIONS</div>
@@ -121,24 +242,27 @@ canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
 
 <aside class="right">
  <section class="panel card">
-  <div class="title">🎯 Today's goals</div>
-  <div class="task"><span>🧃 Sell 5 products</span><span id="sellgoal">0/5</span></div>
+  <div class="title">🎯 DAILY GOALS</div>
+  <div class="task"><span>🛍️ Sell 5 products</span><span id="sellgoal">0/5</span></div>
   <div class="task"><span>💰 Earn $50</span><span id="earngoal">$0/$50</span></div>
   <div class="bar"><i id="goalbar"></i></div>
  </section>
+
  <section class="panel card">
-  <div class="title">📦 Shelf status <span class="muted" id="stockcount"></span></div>
+  <div class="title">📦 SHELF STATUS</div>
   <div id="products"></div>
   <button class="action" style="width:100%;margin-top:12px" id="openstock">Manage stockroom →</button>
  </section>
+
  <section class="panel card">
-  <div class="title">💬 Store updates</div>
+  <div class="title">💬 STORE UPDATES</div>
   <div class="log" id="log">Welcome to your new store!</div>
  </section>
 </aside>
 </div>
 
 <div class="toast" id="toast"></div>
+
 <div class="modalback" id="modalback">
  <div class="modal">
   <div class="modalhead">
@@ -158,24 +282,28 @@ const products=[
  {id:"bread",name:"Bread",icon:"🍞",price:10,cost:4,stock:12,cap:30},
  {id:"milk",name:"Milk",icon:"🥛",price:12,cost:5,stock:10,cap:30},
  {id:"candy",name:"Candy",icon:"🍬",price:5,cost:1,stock:20,cap:30},
- {id:"apples",name:"Apples",icon:"🍎",price:7,cost:2,stock:12,cap:30}
+ {id:"apples",name:"Apples",icon:"🍎",price:7,cost:2,stock:12,cap:30},
+ {id:"pizza",name:"Pizza",icon:"🍕",price:16,cost:7,stock:0,cap:30},
+ {id:"cake",name:"Cake",icon:"🍰",price:18,cost:8,stock:0,cap:30}
 ];
 
 const freshState=()=>({
  cash:250,level:1,xp:0,day:1,open:true,
  sold:0,earned:0,totalEarned:0,totalSold:0,
  served:0,tick:0,
- upgrades:{shelves:0,marketing:0,checkout:0}
+ upgrades:{shelves:0,marketing:0,checkout:0},
+ player:{x:500,y:505},
+ unlocked:["soda","chips","bread","milk","candy","apples"]
 });
 
 let state=freshState();
-let customerSprites=[];
+let customers=[];
 let messages=[];
+let keys={};
+let toastTimer;
 
 function save(){
- localStorage.setItem("minimart-save",JSON.stringify({
-  state,products
- }));
+ localStorage.setItem("minimart-save",JSON.stringify({state,products}));
 }
 
 function load(){
@@ -183,18 +311,23 @@ function load(){
   const data=JSON.parse(localStorage.getItem("minimart-save"));
   if(data){
    state={...freshState(),...data.state};
-   if(data.products) data.products.forEach(saved=>{
-    const p=products.find(x=>x.id===saved.id);
-    if(p) Object.assign(p,saved);
-   });
+   state.upgrades={...freshState().upgrades,...(data.state.upgrades||{})};
+   state.player={...freshState().player,...(data.state.player||{})};
+   if(data.products){
+    data.products.forEach(saved=>{
+     const p=products.find(x=>x.id===saved.id);
+     if(p)Object.assign(p,saved);
+    });
+   }
   }
- }catch(e){console.log("Save could not load");}
+ }catch(e){}
 }
 
 function notify(message){
  $("toast").textContent=message;
  $("toast").classList.add("show");
- setTimeout(()=>$("toast").classList.remove("show"),2200);
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2200);
 }
 
 function log(message){
@@ -203,12 +336,13 @@ function log(message){
  $("log").innerHTML=messages.join("<br>");
 }
 
-function addXP(amount){
- state.xp+=amount;
+function addXP(n){
+ state.xp+=n;
  while(state.xp>=100){
   state.xp-=100;
   state.level++;
-  notify("⭐ LEVEL UP! Store level "+state.level);
+  notify("⭐ STORE LEVEL UP! Level "+state.level);
+  log("Your store reached level "+state.level+"!");
  }
 }
 
@@ -217,28 +351,27 @@ function update(){
  $("level").textContent=state.level;
  $("leveltop").textContent=state.level;
  $("customers").textContent=state.served;
- $("daylabel").textContent=
- ["MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY","SUNDAY"][(state.day-1)%7]+" · DAY "+state.day;
+
+ const days=["MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY","SUNDAY"];
+ $("daylabel").textContent=days[(state.day-1)%7]+" · DAY "+state.day;
 
  $("xpbar").style.width=state.xp+"%";
  $("xptext").textContent=state.xp+" / 100 XP";
+
  $("status").textContent=state.open?"● STORE OPEN":"● STORE CLOSED";
- $("status").style.background=state.open?"#eafff5":"#fff0f0";
- $("status").style.color=state.open?"#16875d":"#c44";
+ $("status").style.color=state.open?"#18845e":"#c44";
  $("toggle").textContent=state.open?"⏸ Close store":"▶ Open store";
 
  $("sellgoal").textContent=Math.min(5,state.sold)+"/5";
  $("earngoal").textContent="$"+Math.min(50,state.earned)+"/$50";
- let done=(state.sold>=5?1:0)+(state.earned>=50?1:0);
+
+ const done=(state.sold>=5?1:0)+(state.earned>=50?1:0);
  $("goalbar").style.width=(done*50)+"%";
 
- $("stockcount").textContent=products.reduce((a,p)=>a+p.stock,0)+" items";
-
- $("products").innerHTML=products.map(p=>`
+ $("products").innerHTML=products.filter(p=>state.unlocked.includes(p.id)).map(p=>`
   <div class="product">
    <div class="prodicon">${p.icon}</div>
-   <div class="prodinfo">
-    ${p.name}
+   <div class="prodinfo">${p.name}
     <div class="stock ${p.stock<4?"low":""}">${p.stock} in stock · $${p.price}</div>
    </div>
    <button class="smallbtn" data-buy="${p.id}">+</button>
@@ -248,11 +381,13 @@ function update(){
  document.querySelectorAll("[data-buy]").forEach(b=>{
   b.onclick=()=>buyStock(b.dataset.buy,5);
  });
+
  save();
 }
 
 function buyStock(id,quantity){
  const p=products.find(x=>x.id===id);
+ if(!p||!state.unlocked.includes(id))return;
  const amount=Math.min(quantity,p.cap-p.stock);
  const cost=amount*p.cost;
  if(amount<=0)return notify("Shelf is full!");
@@ -265,10 +400,12 @@ function buyStock(id,quantity){
 }
 
 function restockAll(){
- let cost=products.reduce((a,p)=>a+Math.min(5,p.cap-p.stock)*p.cost,0);
- if(cost===0)return notify("Shelves are already full!");
+ let cost=products.filter(p=>state.unlocked.includes(p.id))
+  .reduce((a,p)=>a+Math.min(5,p.cap-p.stock)*p.cost,0);
+ if(cost===0)return notify("Shelves are full!");
  if(state.cash<cost)return notify("Not enough cash!");
- products.forEach(p=>p.stock+=Math.min(5,p.cap-p.stock));
+ products.filter(p=>state.unlocked.includes(p.id))
+  .forEach(p=>p.stock+=Math.min(5,p.cap-p.stock));
  state.cash-=cost;
  log("Restocked all shelves.");
  update();
@@ -277,11 +414,9 @@ function restockAll(){
 
 function sale(){
  if(!state.open)return;
- if(Math.random()>.75)return;
-
- const available=products.filter(p=>p.stock>0);
+ const available=products.filter(p=>p.stock>0&&state.unlocked.includes(p.id));
  if(!available.length){
-  log("A customer left because shelves were empty.");
+  log("A customer couldn't find anything to buy.");
   return;
  }
 
@@ -295,14 +430,7 @@ function sale(){
  state.served++;
  addXP(5);
 
- customerSprites.push({
-  x:Math.random()*700+100,
-  y:Math.random()*100+370,
-  color:["#ef8e70","#6e8fdc","#d9a34f","#8c76bb"][Math.floor(Math.random()*4)],
-  life:180
- });
-
- if(state.sold===5)notify("🎯 Goal completed!");
+ log("Customer bought "+p.name+" for $"+p.price+"!");
  update();
 }
 
@@ -322,7 +450,7 @@ $("nextday").onclick=()=>{
  const rent=20+state.level*5;
  state.cash=Math.max(0,state.cash-rent);
  state.open=true;
- log("New day started. Daily expenses: $"+rent);
+ log("New day! Daily expenses: $"+rent);
  update();
  notify("🌅 Day "+state.day+" begins!");
 };
@@ -333,23 +461,27 @@ function openModal(title,html){
  $("modalback").classList.add("show");
 }
 
-$("closemodal").onclick=()=>$("modalback").classList.remove("show");
+function closeModal(){
+ $("modalback").classList.remove("show");
+}
+$("closemodal").onclick=closeModal;
 $("modalback").onclick=e=>{
- if(e.target===$("modalback"))$("modalback").classList.remove("show");
+ if(e.target===$("modalback"))closeModal();
 };
 
 function stockModal(){
  openModal("📦 Stockroom",`
-  <p class="muted">Order products in bundles of 5.</p>
+  <p class="muted">Order stock in bundles of five.</p>
   <div class="shopgrid">
-   ${products.map(p=>`
-    <div class="shopitem">
-     <div style="font-size:25px">${p.icon}</div>
-     <b>${p.name}</b>
-     <p>${p.stock}/${p.cap} on shelf · Cost $${p.cost} each</p>
-     <button data-order="${p.id}">Order 5 · $${p.cost*5}</button>
-    </div>
-   `).join("")}
+  ${products.map(p=>{
+   const unlocked=state.unlocked.includes(p.id);
+   return `<div class="shopitem">
+    <div class="emoji">${p.icon}</div>
+    <b>${p.name}</b>
+    <p>${unlocked?p.stock+"/"+p.cap+" in stock":"Locked product"} · $${p.cost} each</p>
+    <button ${!unlocked?"disabled":""} data-order="${p.id}">${unlocked?"Order 5 · $"+p.cost*5:"Locked"}</button>
+   </div>`;
+  }).join("")}
   </div>
  `);
  document.querySelectorAll("[data-order]").forEach(b=>{
@@ -359,25 +491,25 @@ function stockModal(){
 
 function shopModal(){
  const upgrades=[
-  {id:"shelves",name:"Bigger Shelves",icon:"🗄️",desc:"Add 5 capacity to every product.",base:100},
-  {id:"marketing",name:"Local Marketing",icon:"📣",desc:"Bring more customers to your store.",base:125},
-  {id:"checkout",name:"Quick Checkout",icon:"💳",desc:"Improve your customer flow.",base:150}
+  {id:"shelves",name:"Bigger Shelves",icon:"🗄️",desc:"Increase capacity of every product.",base:100},
+  {id:"marketing",name:"Local Marketing",icon:"📣",desc:"Attract more shoppers.",base:125},
+  {id:"checkout",name:"Quick Checkout",icon:"💳",desc:"Improve customer flow.",base:150}
  ];
 
- openModal("🛒 Shop & Upgrades",`
-  <p class="muted">Invest your profits to grow your store.</p>
+ openModal("🛒 Store Upgrades",`
+  <p class="muted">Invest your profits into your supermarket.</p>
   <div class="shopgrid">
-   ${upgrades.map(u=>{
-    const lvl=state.upgrades[u.id];
-    return `
-     <div class="shopitem">
-      <div style="font-size:25px">${u.icon}</div>
-      <b>${u.name} · Lv.${lvl}</b>
-      <p>${u.desc}</p>
-      <button data-upgrade="${u.id}">Upgrade · $${u.base*(lvl+1)}</button>
-     </div>`;
-   }).join("")}
+  ${upgrades.map(u=>{
+   let lvl=state.upgrades[u.id];
+   return `<div class="shopitem">
+    <div class="emoji">${u.icon}</div>
+    <b>${u.name} · Lv.${lvl}</b>
+    <p>${u.desc}</p>
+    <button data-upgrade="${u.id}">Upgrade · $${u.base*(lvl+1)}</button>
+   </div>`;
+  }).join("")}
   </div>
+  <p class="muted">Products unlock as your store grows.</p>
  `);
 
  document.querySelectorAll("[data-upgrade]").forEach(b=>{
@@ -388,14 +520,12 @@ function shopModal(){
 function upgrade(id){
  const bases={shelves:100,marketing:125,checkout:150};
  const cost=bases[id]*(state.upgrades[id]+1);
-
  if(state.cash<cost)return notify("Not enough cash!");
 
  state.cash-=cost;
  state.upgrades[id]++;
 
  if(id==="shelves")products.forEach(p=>p.cap+=5);
-
  addXP(15);
  log("Purchased "+id+" upgrade.");
  update();
@@ -404,18 +534,19 @@ function upgrade(id){
 }
 
 function statsModal(){
- openModal("📊 Store statistics",`
+ openModal("📊 Store Statistics",`
   <div class="shopgrid">
    <div class="shopitem"><b>💰 Total earned</b><p>$${state.totalEarned}</p></div>
    <div class="shopitem"><b>🛍️ Products sold</b><p>${state.totalSold}</p></div>
    <div class="shopitem"><b>👥 Customers served</b><p>${state.served}</p></div>
    <div class="shopitem"><b>⭐ Store level</b><p>${state.level}</p></div>
+   <div class="shopitem"><b>📅 Days open</b><p>${state.day}</p></div>
+   <div class="shopitem"><b>💵 Cash</b><p>$${state.cash}</p></div>
   </div>
-  <button class="action" style="width:100%;margin-top:15px" id="resetgame">Reset game</button>
+  <button class="action" style="width:100%;margin-top:15px" id="resetgame">Reset progress</button>
  `);
-
  $("resetgame").onclick=()=>{
-  if(confirm("Reset all your progress?")){
+  if(confirm("Are you sure you want to reset everything?")){
    localStorage.removeItem("minimart-save");
    location.reload();
   }
@@ -426,21 +557,24 @@ document.querySelectorAll("[data-page]").forEach(b=>{
  b.onclick=()=>{
   document.querySelectorAll("[data-page]").forEach(x=>x.classList.remove("active"));
   b.classList.add("active");
-
   if(b.dataset.page==="stock")stockModal();
   if(b.dataset.page==="shop")shopModal();
   if(b.dataset.page==="stats")statsModal();
-  if(b.dataset.page==="store")notify("Welcome back!");
+  if(b.dataset.page==="store")closeModal();
  };
 });
-
 $("openstock").onclick=stockModal;
 
-// PIXEL-STYLE ISOMETRIC STORE SCENE
+// GAME WORLD
 const canvas=$("scene");
 const ctx=canvas.getContext("2d");
 
-function poly(points,color){
+let player={x:500,y:505,walk:0,dir:0};
+let lastMove=0;
+
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+function polygon(points,color){
  ctx.fillStyle=color;
  ctx.beginPath();
  points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
@@ -448,125 +582,385 @@ function poly(points,color){
  ctx.fill();
 }
 
-function rect(x,y,w,h,color){
+function rounded(x,y,w,h,r,color){
  ctx.fillStyle=color;
- ctx.fillRect(x,y,w,h);
+ ctx.beginPath();
+ ctx.roundRect(x,y,w,h,r);
+ ctx.fill();
 }
 
-function shelf(x,y){
- poly([[x,y],[x+155,y-42],[x+155,y+95],[x,y+137]],"#9b704c");
- poly([[x,y],[x+155,y-42],[x+155,y-23],[x,y+19]],"#d6a16b");
+function ellipse(x,y,rx,ry,color){
+ ctx.fillStyle=color;
+ ctx.beginPath();
+ ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);
+ ctx.fill();
+}
 
- const colors=["#e66e68","#f3c34e","#6dbb8a","#6e9fdf"];
+function box(x,y,w,h,depth,color,side){
+ polygon([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],color);
+ polygon([[x,y+h],[x+w,y+h],[x+w-8,y+h+depth],[x-8,y+h+depth]],side);
+}
+
+function drawShelf(x,y){
+ // Ground shadow
+ ellipse(x+72,y+105,82,15,"#7b806c22");
+
+ // Wooden shelf sides
+ polygon([[x,y],[x+12,y-4],[x+12,y+103],[x,y+108]],"#a16d49");
+ polygon([[x+145,y-36],[x+158,y-39],[x+158,y+67],[x+145,y+71]],"#91603f");
+
+ // Shelf backing
+ polygon([[x+12,y-4],[x+145,y-36],[x+145,y+71],[x+12,y+103]],"#e5c69e");
+
+ const colors=["#eb796b","#efbd54","#6cb58a","#719de0","#cf8dbe","#e89c60"];
+
+ for(let row=0;row<3;row++){
+  let sy=y+12+row*31;
+  let offset=row*7;
+
+  polygon([
+   [x+13,sy-offset],
+   [x+145,sy-32-offset],
+   [x+145,sy-23-offset],
+   [x+13,sy+9-offset]
+  ],"#f7e5c8");
+
+  for(let i=0;i<6;i++){
+   let px=x+19+i*20;
+   let py=sy-10-offset-i*5;
+   let height=13+(i%3)*3;
+
+   rounded(px,py-height,12,height,3,colors[(i+row)%colors.length]);
+   rounded(px+2,py-height+3,8,3,2,"#ffffff99");
+  }
+ }
+
+ // Shelf edge
+ polygon([[x+12,y+103],[x+145,y+71],[x+145,y+79],[x+12,y+111]],"#9d6a45");
+}
+
+function drawFridge(x,y){
+ ellipse(x+55,y+128,60,12,"#667f7c25");
+ rounded(x,y,110,130,10,"#78969a");
+ rounded(x+6,y+6,98,116,7,"#c9e8e9");
 
  for(let r=0;r<3;r++){
-  let yy=y+22+r*35;
-  poly([[x,yy],[x+155,yy-42],[x+155,yy-33],[x,yy+31]],"#f3d6a5");
-  for(let i=0;i<5;i++){
-   rect(x+10+i*27,yy-12-i*7,13,20,colors[(i+r)%4]);
+  rounded(x+12,y+12+r*34,86,27,4,"#effafa");
+  for(let i=0;i<4;i++){
+   let c=["#66b7df","#eab650","#7cc391","#ed8b80"];
+   rounded(x+16+i*20,y+17+r*34,13,17,3,c[(r+i)%4]);
   }
+ }
+ rounded(x+99,y+8,4,110,3,"#7b9b9d");
+}
+
+function drawCheckout(){
+ // Shadow
+ ellipse(500,470,165,22,"#5d685d30");
+
+ // Counter front
+ polygon([[330,373],[485,423],[485,493],[330,441]],"#a66f49");
+ polygon([[485,423],[655,367],[655,435],[485,493]],"#bb8053");
+ polygon([[330,373],[485,320],[655,367],[485,423]],"#e0ae79");
+
+ // Counter top
+ polygon([[345,369],[485,325],[637,370],[485,412]],"#f0c995");
+
+ // Conveyor belt
+ polygon([[363,367],[485,331],[606,368],[485,400]],"#424f5b");
+ polygon([[377,367],[485,337],[590,368],[485,392]],"#687783");
+
+ // Belt details
+ for(let i=0;i<6;i++){
+  ellipse(405+i*25,368-i*8,3,3,"#b9c7cb");
+ }
+
+ // Screen
+ rounded(528,318,43,30,5,"#354b60");
+ rounded(532,322,35,20,3,"#8de0be");
+ rounded(535,326,17,3,1,"#e9fff5");
+
+ // Register
+ rounded(583,352,38,24,5,"#f3f0e8");
+ rounded(589,356,26,7,2,"#718493");
+}
+
+function drawPlant(x,y){
+ rounded(x-14,y,28,34,5,"#b47b54");
+ for(let i=0;i<7;i++){
+  ctx.save();
+  ctx.translate(x,y+3);
+  ctx.rotate(i*.9);
+  ctx.fillStyle=i%2?"#3e966b":"#69b783";
+  ctx.beginPath();
+  ctx.ellipse(0,-18,7,18,0,0,Math.PI*2);
+  ctx.fill();
+  ctx.restore();
  }
 }
 
-function draw(){
- ctx.clearRect(0,0,900,570);
- rect(0,0,900,570,"#c9e8dc");
- rect(0,0,900,130,"#b8dfd1");
+function drawPerson(x,y,color,isPlayer=false){
+ // Ground shadow
+ ellipse(x,y+35,16,6,"#34453a30");
 
- poly([[65,155],[450,55],[840,155],[450,270]],"#f8e9ce");
- poly([[65,155],[450,270],[450,515],[65,400]],"#ead6b7");
- poly([[450,270],[840,155],[840,400],[450,515]],"#d7c19f");
+ let swing=Math.sin(state.tick*.12)*3;
 
- for(let r=0;r<5;r++){
-  for(let c=0;c<7;c++){
-   let x=95+c*49+r*25;
-   let y=300+r*24-c*11;
-   poly([[x,y],[x+42,y-11],[x+68,y],[x+26,y+11]],(r+c)%2?"#f5e5ca":"#efddbf");
-  }
+ // Legs
+ rounded(x-9,y+17+swing,9,20,4,"#35435b");
+ rounded(x+2,y+17-swing,9,20,4,"#35435b");
+
+ // Body
+ rounded(x-14,y-5,28,29,9,color);
+
+ // Arms
+ rounded(x-18,y+1,7,19,4,color);
+ rounded(x+11,y+1,7,19,4,color);
+
+ // Head
+ ellipse(x,y-16,12,13,"#f1c49f");
+
+ // Hair
+ ctx.fillStyle=isPlayer?"#493b32":"#665043";
+ ctx.beginPath();
+ ctx.arc(x,y-20,12,Math.PI,Math.PI*2);
+ ctx.fill();
+
+ // Face
+ rounded(x-6,y-17,3,3,1,"#39404a");
+ rounded(x+3,y-17,3,3,1,"#39404a");
+
+ if(isPlayer){
+  // Player hat
+  rounded(x-14,y-29,28,6,3,"#4e80db");
+  rounded(x-9,y-36,18,10,4,"#4e80db");
+ }
+}
+
+function drawWorld(){
+ ctx.clearRect(0,0,1000,650);
+
+ // Outside environment
+ let sky=ctx.createLinearGradient(0,0,0,650);
+ sky.addColorStop(0,"#d7efe5");
+ sky.addColorStop(1,"#9bcbb8");
+ rounded(0,0,1000,650,0,sky);
+
+ // Garden scenery
+ drawPlant(48,390);
+ drawPlant(950,400);
+ drawPlant(80,190);
+ drawPlant(910,185);
+
+ // Store walls
+ polygon([[55,125],[500,20],[945,125],[500,260]],"#f4e8d7");
+ polygon([[55,125],[500,260],[500,295],[55,160]],"#e3d2ba");
+ polygon([[500,260],[945,125],[945,160],[500,295]],"#d4c2a9");
+
+ // Floor
+ polygon([[55,160],[500,295],[945,160],[945,480],[500,615],[55,480]],"#e6d3b4");
+
+ // Floor shine
+ polygon([[90,178],[500,302],[910,178],[910,193],[500,320],[90,193]],"#f4e4cb");
+
+ // Tiles
+ ctx.lineWidth=1;
+ ctx.strokeStyle="#cbb795";
+
+ for(let i=0;i<9;i++){
+  ctx.beginPath();
+  ctx.moveTo(70+i*105,165);
+  ctx.lineTo(500+i*0,615);
+  ctx.stroke();
  }
 
- shelf(170,165);
- shelf(580,165);
+ for(let i=0;i<7;i++){
+  let y=240+i*46;
+  ctx.beginPath();
+  ctx.moveTo(65,y);
+  ctx.lineTo(940,y-135);
+  ctx.stroke();
+ }
 
- poly([[350,100],[550,48],[550,105],[350,157]],"#5b8def");
+ // Wall lights
+ for(let x of [220,500,780]){
+  rounded(x-38,70,76,12,6,"#ffffff");
+  ctx.shadowColor="#fff2bd";
+  ctx.shadowBlur=20;
+  rounded(x-28,73,56,5,3,"#fff8db");
+  ctx.shadowColor="transparent";
+ }
+
+ // Store sign
+ rounded(367,43,266,55,13,"#5c89df");
  ctx.fillStyle="white";
- ctx.font="900 23px Nunito";
  ctx.textAlign="center";
- ctx.fillText("MINI MART",450,108);
+ ctx.font="900 26px Nunito";
+ ctx.fillText("MINI MART",500,79);
+
+ // Refrigerators
+ drawFridge(83,177);
+ drawFridge(807,177);
+
+ // Main shelves
+ drawShelf(267,160);
+ drawShelf(485,160);
+
+ // Additional displays
+ drawShelf(175,286);
+ drawShelf(630,286);
+
+ // Fruit display
+ rounded(87,370,115,40,8,"#9d704e");
+ rounded(93,364,103,30,7,"#d4a56f");
+ for(let i=0;i<8;i++){
+  let colors=["#ed6b63","#e8b94b","#78b87d"];
+  ellipse(105+(i%4)*23,365+Math.floor(i/4)*10,9,8,colors[i%3]);
+ }
 
  // Checkout
- poly([[330,335],[490,292],[585,335],[425,382]],"#bd8050");
- poly([[330,335],[425,382],[425,443],[330,397]],"#99613f");
- poly([[425,382],[585,335],[585,395],[425,443]],"#b97949");
- poly([[345,329],[490,290],[568,324],[423,365]],"#f1c58c");
- rect(453,309,43,18,"#5d6d7d");
- rect(459,312,31,10,"#a5e0d0");
+ drawCheckout();
 
- // Windows and entrance
- poly([[680,245],[765,223],[765,372],[680,395]],"#85c5d6");
- poly([[688,251],[756,233],[756,359],[688,378]],"#bce7ed");
- rect(716,300,5,5,"#fff3be");
+ // Entrance
+ rounded(840,327,82,145,9,"#91a9a3");
+ rounded(847,334,68,130,5,"#b9e3e5");
+ rounded(880,334,3,130,2,"#ffffff");
+ rounded(847,399,68,3,2,"#ffffff");
 
  // Plants
- for(const x of [105,795]){
-  rect(x,370,24,35,"#bc8057");
-  for(let i=0;i<5;i++){
-   ctx.fillStyle="#48a77d";
-   ctx.beginPath();
-   ctx.ellipse(x+12+(i-2)*8,360-Math.abs(i-2)*4,9,18,i*.5,0,Math.PI*2);
-   ctx.fill();
+ drawPlant(240,442);
+ drawPlant(760,440);
+
+ // Customer paths and customers
+ customers.forEach(c=>{
+  if(c.wait>0)c.wait--;
+  else{
+   c.x+=c.vx;
+   c.y+=c.vy;
+  }
+
+  if(c.x<120||c.x>870||c.y<300||c.y>540){
+   c.vx*=-1;
+   c.vy*=-1;
+  }
+
+  drawPerson(c.x,c.y,c.color);
+ });
+
+ // Player
+ drawPerson(player.x,player.y,"#5e8fe7",true);
+
+ // Interaction prompt
+ let near=Math.abs(player.x-500)<100&&Math.abs(player.y-420)<100;
+ if(near){
+  rounded(player.x-45,player.y-65,90,24,7,"#263449");
+  ctx.fillStyle="white";
+  ctx.font="900 11px Nunito";
+  ctx.textAlign="center";
+  ctx.fillText("E  INTERACT",player.x,player.y-49);
+ }
+}
+
+function spawnCustomer(){
+ if(!state.open||customers.length>=7)return;
+
+ customers.push({
+  x:Math.random()*700+150,
+  y:Math.random()*100+370,
+  vx:(Math.random()-.5)*.6,
+  vy:(Math.random()-.5)*.35,
+  wait:Math.random()*50,
+  color:["#e78d73","#6f94d7","#d9a950","#8e7bc0","#65a98d"][Math.floor(Math.random()*5)]
+ });
+}
+
+function movePlayer(){
+ let dx=0,dy=0;
+ if(keys["w"]||keys["ArrowUp"])dy--;
+ if(keys["s"]||keys["ArrowDown"])dy++;
+ if(keys["a"]||keys["ArrowLeft"])dx--;
+ if(keys["d"]||keys["ArrowRight"])dx++;
+
+ if(dx||dy){
+  const speed=(keys["Shift"]?3.7:2.2);
+  const length=Math.hypot(dx,dy);
+  player.x+=dx/length*speed;
+  player.y+=dy/length*speed;
+  player.walk++;
+  player.dir=dx;
+ }
+
+ player.x=clamp(player.x,65,930);
+ player.y=clamp(player.y,330,550);
+}
+
+function interact(){
+ let shelfNearby=products.filter(p=>state.unlocked.includes(p.id));
+ if(Math.abs(player.x-500)<110&&Math.abs(player.y-420)<120){
+  notify("Checkout counter! Customers pay here.");
+  return;
+ }
+
+ let closest=shelfNearby.reduce((best,p)=>{
+  const d=Math.abs(player.x-500)+Math.abs(player.y-300);
+  return d<best.d?{p,d}:{...best};
+ },{p:shelfNearby[0],d:Infinity});
+
+ if(closest.p){
+  buyStock(closest.p.id,5);
+ }
+}
+
+document.addEventListener("keydown",e=>{
+ const key=e.key.length===1?e.key.toLowerCase():e.key;
+ if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
+ keys[key]=true;
+
+ if(key==="e"&&!e.repeat)interact();
+});
+
+document.addEventListener("keyup",e=>{
+ const key=e.key.length===1?e.key.toLowerCase():e.key;
+ keys[key]=false;
+});
+
+document.querySelectorAll("[data-key]").forEach(b=>{
+ const k=b.dataset.key;
+ b.addEventListener("pointerdown",e=>{
+  e.preventDefault();keys[k]=true;
+ });
+ ["pointerup","pointerleave","pointercancel"].forEach(event=>{
+  b.addEventListener(event,()=>keys[k]=false);
+ });
+});
+
+$("mobileinteract").onclick=interact;
+
+function frame(){
+ movePlayer();
+ drawWorld();
+ requestAnimationFrame(frame);
+}
+
+function gameTick(){
+ state.tick++;
+
+ if(state.open){
+  const speed=Math.max(35,90-state.upgrades.marketing*10);
+  if(state.tick%speed===0){
+   spawnCustomer();
+   if(Math.random()<.85)sale();
   }
  }
 
- // Customers
- customerSprites.forEach((c,i)=>{
-  c.life--;
-  const x=c.x+Math.sin((state.tick+i)*.025)*9;
-  const y=c.y+Math.cos((state.tick+i)*.02)*4;
-
-  rect(x-9,y+20,8,18,"#34445d");
-  rect(x+2,y+20,8,18,"#34445d");
-  rect(x-12,y,24,25,c.color);
-  rect(x-9,y-17,18,18,"#f4c6a1");
-  rect(x-8,y-10,4,3,"#34445d");
-  rect(x+4,y-10,4,3,"#34445d");
- });
-
- customerSprites=customerSprites.filter(c=>c.life>0);
-
- // Cashier
- rect(500,350,12,35,"#34445d");
- rect(520,350,12,35,"#34445d");
- rect(500,320,32,30,"#ffcf9d");
- rect(497,342,38,27,"#5b8def");
- rect(505,330,4,4,"#34445d");
- rect(521,330,4,4,"#34445d");
-
- if(state.tick%70<35){
-  ctx.fillStyle="#f6bd45";
-  ctx.font="bold 19px Nunito";
-  ctx.fillText("✦",620,250);
- }
-
- requestAnimationFrame(draw);
-}
-
-function tick(){
- state.tick++;
-
- const speed=state.upgrades.marketing>0
-  ?Math.max(45,85-state.upgrades.marketing*8)
-  :85;
-
- if(state.open && state.tick%speed===0)sale();
-
- requestAnimationFrame(tick);
+ if(state.tick%300===0)save();
+ requestAnimationFrame(gameTick);
 }
 
 load();
 update();
-draw();
-tick();
+log("Welcome to your new supermarket!");
+frame();
+gameTick();
 </script>
 </body>
 </html>
