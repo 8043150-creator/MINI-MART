@@ -1,1 +1,572 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MINI MART — Store Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue:#5b8def;--green:#42bd91;--yellow:#ffd166;
+  --ink:#243047;--muted:#718096;--line:#e7eaf1;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5fb;color:var(--ink);font-family:Nunito,Arial,sans-serif}
+button{font:inherit;cursor:pointer;border:0;font-weight:900}
+.game{max-width:1450px;margin:auto;padding:16px;display:grid;grid-template-columns:225px minmax(0,1fr) 260px;gap:15px}
+.panel{background:white;border:1px solid var(--line);border-radius:19px;box-shadow:0 10px 30px #26334b12}
+.brand{padding:20px}
+.logo{font-size:25px;font-weight:1000}
+.logo span{color:var(--blue)}
+.tag,.muted{color:var(--muted);font-size:11px;font-weight:900}
+.nav{padding:10px;margin-top:12px;display:grid;gap:7px}
+.nav button{padding:12px;text-align:left;border-radius:12px;background:white;color:#58657a}
+.nav button.active,.nav button:hover{background:#edf3ff;color:#3972dc}
+.levelbox,.card{padding:16px;margin-top:12px}
+.center{display:flex;flex-direction:column;gap:14px;min-width:0}
+.topbar{padding:15px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:#f3f6fb;padding:9px 12px;border-radius:11px;font-size:12px;font-weight:1000}
+.money{background:#eafff5;color:#16875d}
+.store{position:relative;overflow:hidden;border-radius:22px;border:1px solid #b6d8cc;background:#c9e8dc}
+canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
+.storetitle{position:absolute;top:13px;left:14px;background:#ffffffdf;padding:9px 13px;border-radius:12px;font-weight:1000}
+.storestatus{position:absolute;right:14px;top:13px;background:#eafff5;color:#16875d;padding:9px;border-radius:10px;font-size:11px;font-weight:1000}
+.storehint{position:absolute;bottom:12px;left:14px;background:#ffffffdf;padding:8px 11px;border-radius:10px;font-size:11px;font-weight:900}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.action{padding:12px;border-radius:12px;background:var(--blue);color:white;box-shadow:0 4px 0 #3d6fc9}
+.action.green{background:var(--green);box-shadow:0 4px 0 #25966d}
+.action.yellow{background:var(--yellow);color:#684a00;box-shadow:0 4px 0 #e4b64c}
+.action:active{transform:translateY(3px);box-shadow:none}
+.title{font-size:15px;font-weight:1000;margin-bottom:12px}
+.product{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #f0f2f6}
+.product:last-child{border:0}
+.prodicon{font-size:21px;background:#f3f6fb;padding:7px;border-radius:10px}
+.prodinfo{flex:1;font-size:12px;font-weight:1000}
+.stock{font-size:10px;color:var(--muted)}
+.stock.low{color:#e16c58}
+.smallbtn{background:#edf3ff;color:#3972dc;border-radius:9px;padding:7px}
+.task{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee;font-size:12px;font-weight:900}
+.bar{height:9px;background:#edf0f5;border-radius:20px;overflow:hidden;margin-top:10px}
+.bar i{display:block;background:var(--green);height:100%;width:0%;transition:.3s}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;background:#25334c;color:white;padding:13px 20px;border-radius:12px;z-index:10;transition:.2s;font-weight:900;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modalback{position:fixed;inset:0;background:#17243c99;display:none;place-items:center;padding:15px;z-index:5}
+.modalback.show{display:grid}
+.modal{background:white;border-radius:20px;padding:22px;width:min(520px,100%);max-height:85vh;overflow:auto}
+.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.modalhead h2{margin:0}
+.close{background:#edf0f5;padding:9px 13px;border-radius:10px}
+.shopgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shopitem{border:1px solid var(--line);padding:13px;border-radius:14px}
+.shopitem p{font-size:11px;color:var(--muted);min-height:28px}
+.shopitem button{width:100%;padding:10px;border-radius:10px;background:#edf3ff;color:#3972dc}
+.log{font-size:11px;color:var(--muted);line-height:1.8}
+@media(max-width:1050px){.game{grid-template-columns:190px 1fr}.right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.right .card{margin:0}}
+@media(max-width:680px){.game{display:flex;flex-direction:column;padding:9px}.brand{padding:12px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px}.levelbox{display:none}.topbar{align-items:flex-start;flex-direction:column}.right{display:flex;flex-direction:column}.actions{grid-template-columns:1fr}.shopgrid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="game">
+
+<aside>
+ <section class="panel brand">
+  <div class="logo">MINI<span>MART</span> ✦</div>
+  <div class="tag">YOUR LITTLE SHOP EMPIRE</div>
+ </section>
+ <nav class="panel nav">
+  <button class="active" data-page="store">🏪 Store</button>
+  <button data-page="stock">📦 Stockroom</button>
+  <button data-page="shop">🛒 Upgrades</button>
+  <button data-page="stats">📊 Statistics</button>
+ </nav>
+ <section class="panel levelbox">
+  <b>⭐ Store level <span id="level">1</span></b>
+  <div class="bar"><i id="xpbar"></i></div>
+  <p class="muted" id="xptext">0 / 100 XP</p>
+  <p class="muted">TIP: Keep your shelves stocked to make more money!</p>
+ </section>
+</aside>
+
+<main class="center">
+ <header class="panel topbar">
+  <div>
+   <div class="muted" id="daylabel">MONDAY · DAY 1</div>
+   <b style="font-size:20px">Good morning, Boss! 👋</b>
+  </div>
+  <div class="stats">
+   <div class="pill money">💵 $<span id="cash">250</span></div>
+   <div class="pill">⭐ <span id="leveltop">1</span></div>
+   <div class="pill">👥 <span id="customers">0</span></div>
+  </div>
+ </header>
+
+ <section class="store">
+  <div class="storetitle">🏪 MINI MART · MAIN FLOOR</div>
+  <div class="storestatus" id="status">● STORE OPEN</div>
+  <canvas id="scene" width="900" height="570"></canvas>
+  <div class="storehint">🧍 Customers are shopping automatically!</div>
+ </section>
+
+ <section class="panel card">
+  <div class="title">⚡ QUICK ACTIONS</div>
+  <div class="actions">
+   <button class="action green" id="restockall">📦 Restock shelves</button>
+   <button class="action" id="toggle">⏸ Close store</button>
+   <button class="action yellow" id="nextday">🌙 End day</button>
+  </div>
+ </section>
+</main>
+
+<aside class="right">
+ <section class="panel card">
+  <div class="title">🎯 Today's goals</div>
+  <div class="task"><span>🧃 Sell 5 products</span><span id="sellgoal">0/5</span></div>
+  <div class="task"><span>💰 Earn $50</span><span id="earngoal">$0/$50</span></div>
+  <div class="bar"><i id="goalbar"></i></div>
+ </section>
+ <section class="panel card">
+  <div class="title">📦 Shelf status <span class="muted" id="stockcount"></span></div>
+  <div id="products"></div>
+  <button class="action" style="width:100%;margin-top:12px" id="openstock">Manage stockroom →</button>
+ </section>
+ <section class="panel card">
+  <div class="title">💬 Store updates</div>
+  <div class="log" id="log">Welcome to your new store!</div>
+ </section>
+</aside>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="modalback" id="modalback">
+ <div class="modal">
+  <div class="modalhead">
+   <h2 id="modaltitle">Stockroom</h2>
+   <button class="close" id="closemodal">✕</button>
+  </div>
+  <div id="modalcontent"></div>
+ </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+const products=[
+ {id:"soda",name:"Soda",icon:"🥤",price:8,cost:3,stock:15,cap:30},
+ {id:"chips",name:"Chips",icon:"🍟",price:6,cost:2,stock:15,cap:30},
+ {id:"bread",name:"Bread",icon:"🍞",price:10,cost:4,stock:12,cap:30},
+ {id:"milk",name:"Milk",icon:"🥛",price:12,cost:5,stock:10,cap:30},
+ {id:"candy",name:"Candy",icon:"🍬",price:5,cost:1,stock:20,cap:30},
+ {id:"apples",name:"Apples",icon:"🍎",price:7,cost:2,stock:12,cap:30}
+];
+
+const freshState=()=>({
+ cash:250,level:1,xp:0,day:1,open:true,
+ sold:0,earned:0,totalEarned:0,totalSold:0,
+ served:0,tick:0,
+ upgrades:{shelves:0,marketing:0,checkout:0}
+});
+
+let state=freshState();
+let customerSprites=[];
+let messages=[];
+
+function save(){
+ localStorage.setItem("minimart-save",JSON.stringify({
+  state,products
+ }));
+}
+
+function load(){
+ try{
+  const data=JSON.parse(localStorage.getItem("minimart-save"));
+  if(data){
+   state={...freshState(),...data.state};
+   if(data.products) data.products.forEach(saved=>{
+    const p=products.find(x=>x.id===saved.id);
+    if(p) Object.assign(p,saved);
+   });
+  }
+ }catch(e){console.log("Save could not load");}
+}
+
+function notify(message){
+ $("toast").textContent=message;
+ $("toast").classList.add("show");
+ setTimeout(()=>$("toast").classList.remove("show"),2200);
+}
+
+function log(message){
+ messages.unshift("• "+message);
+ messages=messages.slice(0,5);
+ $("log").innerHTML=messages.join("<br>");
+}
+
+function addXP(amount){
+ state.xp+=amount;
+ while(state.xp>=100){
+  state.xp-=100;
+  state.level++;
+  notify("⭐ LEVEL UP! Store level "+state.level);
+ }
+}
+
+function update(){
+ $("cash").textContent=Math.floor(state.cash);
+ $("level").textContent=state.level;
+ $("leveltop").textContent=state.level;
+ $("customers").textContent=state.served;
+ $("daylabel").textContent=
+ ["MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY","SUNDAY"][(state.day-1)%7]+" · DAY "+state.day;
+
+ $("xpbar").style.width=state.xp+"%";
+ $("xptext").textContent=state.xp+" / 100 XP";
+ $("status").textContent=state.open?"● STORE OPEN":"● STORE CLOSED";
+ $("status").style.background=state.open?"#eafff5":"#fff0f0";
+ $("status").style.color=state.open?"#16875d":"#c44";
+ $("toggle").textContent=state.open?"⏸ Close store":"▶ Open store";
+
+ $("sellgoal").textContent=Math.min(5,state.sold)+"/5";
+ $("earngoal").textContent="$"+Math.min(50,state.earned)+"/$50";
+ let done=(state.sold>=5?1:0)+(state.earned>=50?1:0);
+ $("goalbar").style.width=(done*50)+"%";
+
+ $("stockcount").textContent=products.reduce((a,p)=>a+p.stock,0)+" items";
+
+ $("products").innerHTML=products.map(p=>`
+  <div class="product">
+   <div class="prodicon">${p.icon}</div>
+   <div class="prodinfo">
+    ${p.name}
+    <div class="stock ${p.stock<4?"low":""}">${p.stock} in stock · $${p.price}</div>
+   </div>
+   <button class="smallbtn" data-buy="${p.id}">+</button>
+  </div>
+ `).join("");
+
+ document.querySelectorAll("[data-buy]").forEach(b=>{
+  b.onclick=()=>buyStock(b.dataset.buy,5);
+ });
+ save();
+}
+
+function buyStock(id,quantity){
+ const p=products.find(x=>x.id===id);
+ const amount=Math.min(quantity,p.cap-p.stock);
+ const cost=amount*p.cost;
+ if(amount<=0)return notify("Shelf is full!");
+ if(state.cash<cost)return notify("Not enough money!");
+ state.cash-=cost;
+ p.stock+=amount;
+ log("Restocked "+p.name+".");
+ update();
+ notify("📦 "+amount+" "+p.name+" added!");
+}
+
+function restockAll(){
+ let cost=products.reduce((a,p)=>a+Math.min(5,p.cap-p.stock)*p.cost,0);
+ if(cost===0)return notify("Shelves are already full!");
+ if(state.cash<cost)return notify("Not enough cash!");
+ products.forEach(p=>p.stock+=Math.min(5,p.cap-p.stock));
+ state.cash-=cost;
+ log("Restocked all shelves.");
+ update();
+ notify("Shelves restocked! -$"+cost);
+}
+
+function sale(){
+ if(!state.open)return;
+ if(Math.random()>.75)return;
+
+ const available=products.filter(p=>p.stock>0);
+ if(!available.length){
+  log("A customer left because shelves were empty.");
+  return;
+ }
+
+ const p=available[Math.floor(Math.random()*available.length)];
+ p.stock--;
+ state.cash+=p.price;
+ state.earned+=p.price;
+ state.totalEarned+=p.price;
+ state.sold++;
+ state.totalSold++;
+ state.served++;
+ addXP(5);
+
+ customerSprites.push({
+  x:Math.random()*700+100,
+  y:Math.random()*100+370,
+  color:["#ef8e70","#6e8fdc","#d9a34f","#8c76bb"][Math.floor(Math.random()*4)],
+  life:180
+ });
+
+ if(state.sold===5)notify("🎯 Goal completed!");
+ update();
+}
+
+$("restockall").onclick=restockAll;
+
+$("toggle").onclick=()=>{
+ state.open=!state.open;
+ log(state.open?"Store opened!":"Store closed.");
+ update();
+ notify(state.open?"Doors open!":"Store closed.");
+};
+
+$("nextday").onclick=()=>{
+ state.day++;
+ state.sold=0;
+ state.earned=0;
+ const rent=20+state.level*5;
+ state.cash=Math.max(0,state.cash-rent);
+ state.open=true;
+ log("New day started. Daily expenses: $"+rent);
+ update();
+ notify("🌅 Day "+state.day+" begins!");
+};
+
+function openModal(title,html){
+ $("modaltitle").textContent=title;
+ $("modalcontent").innerHTML=html;
+ $("modalback").classList.add("show");
+}
+
+$("closemodal").onclick=()=>$("modalback").classList.remove("show");
+$("modalback").onclick=e=>{
+ if(e.target===$("modalback"))$("modalback").classList.remove("show");
+};
+
+function stockModal(){
+ openModal("📦 Stockroom",`
+  <p class="muted">Order products in bundles of 5.</p>
+  <div class="shopgrid">
+   ${products.map(p=>`
+    <div class="shopitem">
+     <div style="font-size:25px">${p.icon}</div>
+     <b>${p.name}</b>
+     <p>${p.stock}/${p.cap} on shelf · Cost $${p.cost} each</p>
+     <button data-order="${p.id}">Order 5 · $${p.cost*5}</button>
+    </div>
+   `).join("")}
+  </div>
+ `);
+ document.querySelectorAll("[data-order]").forEach(b=>{
+  b.onclick=()=>buyStock(b.dataset.order,5);
+ });
+}
+
+function shopModal(){
+ const upgrades=[
+  {id:"shelves",name:"Bigger Shelves",icon:"🗄️",desc:"Add 5 capacity to every product.",base:100},
+  {id:"marketing",name:"Local Marketing",icon:"📣",desc:"Bring more customers to your store.",base:125},
+  {id:"checkout",name:"Quick Checkout",icon:"💳",desc:"Improve your customer flow.",base:150}
+ ];
+
+ openModal("🛒 Shop & Upgrades",`
+  <p class="muted">Invest your profits to grow your store.</p>
+  <div class="shopgrid">
+   ${upgrades.map(u=>{
+    const lvl=state.upgrades[u.id];
+    return `
+     <div class="shopitem">
+      <div style="font-size:25px">${u.icon}</div>
+      <b>${u.name} · Lv.${lvl}</b>
+      <p>${u.desc}</p>
+      <button data-upgrade="${u.id}">Upgrade · $${u.base*(lvl+1)}</button>
+     </div>`;
+   }).join("")}
+  </div>
+ `);
+
+ document.querySelectorAll("[data-upgrade]").forEach(b=>{
+  b.onclick=()=>upgrade(b.dataset.upgrade);
+ });
+}
+
+function upgrade(id){
+ const bases={shelves:100,marketing:125,checkout:150};
+ const cost=bases[id]*(state.upgrades[id]+1);
+
+ if(state.cash<cost)return notify("Not enough cash!");
+
+ state.cash-=cost;
+ state.upgrades[id]++;
+
+ if(id==="shelves")products.forEach(p=>p.cap+=5);
+
+ addXP(15);
+ log("Purchased "+id+" upgrade.");
+ update();
+ shopModal();
+ notify("⭐ Upgrade purchased!");
+}
+
+function statsModal(){
+ openModal("📊 Store statistics",`
+  <div class="shopgrid">
+   <div class="shopitem"><b>💰 Total earned</b><p>$${state.totalEarned}</p></div>
+   <div class="shopitem"><b>🛍️ Products sold</b><p>${state.totalSold}</p></div>
+   <div class="shopitem"><b>👥 Customers served</b><p>${state.served}</p></div>
+   <div class="shopitem"><b>⭐ Store level</b><p>${state.level}</p></div>
+  </div>
+  <button class="action" style="width:100%;margin-top:15px" id="resetgame">Reset game</button>
+ `);
+
+ $("resetgame").onclick=()=>{
+  if(confirm("Reset all your progress?")){
+   localStorage.removeItem("minimart-save");
+   location.reload();
+  }
+ };
+}
+
+document.querySelectorAll("[data-page]").forEach(b=>{
+ b.onclick=()=>{
+  document.querySelectorAll("[data-page]").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+
+  if(b.dataset.page==="stock")stockModal();
+  if(b.dataset.page==="shop")shopModal();
+  if(b.dataset.page==="stats")statsModal();
+  if(b.dataset.page==="store")notify("Welcome back!");
+ };
+});
+
+$("openstock").onclick=stockModal;
+
+// PIXEL-STYLE ISOMETRIC STORE SCENE
+const canvas=$("scene");
+const ctx=canvas.getContext("2d");
+
+function poly(points,color){
+ ctx.fillStyle=color;
+ ctx.beginPath();
+ points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+ ctx.closePath();
+ ctx.fill();
+}
+
+function rect(x,y,w,h,color){
+ ctx.fillStyle=color;
+ ctx.fillRect(x,y,w,h);
+}
+
+function shelf(x,y){
+ poly([[x,y],[x+155,y-42],[x+155,y+95],[x,y+137]],"#9b704c");
+ poly([[x,y],[x+155,y-42],[x+155,y-23],[x,y+19]],"#d6a16b");
+
+ const colors=["#e66e68","#f3c34e","#6dbb8a","#6e9fdf"];
+
+ for(let r=0;r<3;r++){
+  let yy=y+22+r*35;
+  poly([[x,yy],[x+155,yy-42],[x+155,yy-33],[x,yy+31]],"#f3d6a5");
+  for(let i=0;i<5;i++){
+   rect(x+10+i*27,yy-12-i*7,13,20,colors[(i+r)%4]);
+  }
+ }
+}
+
+function draw(){
+ ctx.clearRect(0,0,900,570);
+ rect(0,0,900,570,"#c9e8dc");
+ rect(0,0,900,130,"#b8dfd1");
+
+ poly([[65,155],[450,55],[840,155],[450,270]],"#f8e9ce");
+ poly([[65,155],[450,270],[450,515],[65,400]],"#ead6b7");
+ poly([[450,270],[840,155],[840,400],[450,515]],"#d7c19f");
+
+ for(let r=0;r<5;r++){
+  for(let c=0;c<7;c++){
+   let x=95+c*49+r*25;
+   let y=300+r*24-c*11;
+   poly([[x,y],[x+42,y-11],[x+68,y],[x+26,y+11]],(r+c)%2?"#f5e5ca":"#efddbf");
+  }
+ }
+
+ shelf(170,165);
+ shelf(580,165);
+
+ poly([[350,100],[550,48],[550,105],[350,157]],"#5b8def");
+ ctx.fillStyle="white";
+ ctx.font="900 23px Nunito";
+ ctx.textAlign="center";
+ ctx.fillText("MINI MART",450,108);
+
+ // Checkout
+ poly([[330,335],[490,292],[585,335],[425,382]],"#bd8050");
+ poly([[330,335],[425,382],[425,443],[330,397]],"#99613f");
+ poly([[425,382],[585,335],[585,395],[425,443]],"#b97949");
+ poly([[345,329],[490,290],[568,324],[423,365]],"#f1c58c");
+ rect(453,309,43,18,"#5d6d7d");
+ rect(459,312,31,10,"#a5e0d0");
+
+ // Windows and entrance
+ poly([[680,245],[765,223],[765,372],[680,395]],"#85c5d6");
+ poly([[688,251],[756,233],[756,359],[688,378]],"#bce7ed");
+ rect(716,300,5,5,"#fff3be");
+
+ // Plants
+ for(const x of [105,795]){
+  rect(x,370,24,35,"#bc8057");
+  for(let i=0;i<5;i++){
+   ctx.fillStyle="#48a77d";
+   ctx.beginPath();
+   ctx.ellipse(x+12+(i-2)*8,360-Math.abs(i-2)*4,9,18,i*.5,0,Math.PI*2);
+   ctx.fill();
+  }
+ }
+
+ // Customers
+ customerSprites.forEach((c,i)=>{
+  c.life--;
+  const x=c.x+Math.sin((state.tick+i)*.025)*9;
+  const y=c.y+Math.cos((state.tick+i)*.02)*4;
+
+  rect(x-9,y+20,8,18,"#34445d");
+  rect(x+2,y+20,8,18,"#34445d");
+  rect(x-12,y,24,25,c.color);
+  rect(x-9,y-17,18,18,"#f4c6a1");
+  rect(x-8,y-10,4,3,"#34445d");
+  rect(x+4,y-10,4,3,"#34445d");
+ });
+
+ customerSprites=customerSprites.filter(c=>c.life>0);
+
+ // Cashier
+ rect(500,350,12,35,"#34445d");
+ rect(520,350,12,35,"#34445d");
+ rect(500,320,32,30,"#ffcf9d");
+ rect(497,342,38,27,"#5b8def");
+ rect(505,330,4,4,"#34445d");
+ rect(521,330,4,4,"#34445d");
+
+ if(state.tick%70<35){
+  ctx.fillStyle="#f6bd45";
+  ctx.font="bold 19px Nunito";
+  ctx.fillText("✦",620,250);
+ }
+
+ requestAnimationFrame(draw);
+}
+
+function tick(){
+ state.tick++;
+
+ const speed=state.upgrades.marketing>0
+  ?Math.max(45,85-state.upgrades.marketing*8)
+  :85;
+
+ if(state.open && state.tick%speed===0)sale();
+
+ requestAnimationFrame(tick);
+}
+
+load();
+update();
+draw();
+tick();
+</script>
+</body>
+</html>
