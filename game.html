@@ -3,964 +3,1391 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MINI MART - Supermarket Simulator</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap');
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MINI MART 3D | Supermarket Simulator</title>
 
-:root{
-  --blue:#648ef1;
-  --blue-dark:#416dce;
-  --green:#43b98b;
-  --yellow:#ffd166;
-  --ink:#263449;
-  --muted:#8793a5;
-  --line:#e9edf3;
-  --bg:#f3f5f9;
-}
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
 
 *{box-sizing:border-box}
 body{
-  margin:0;
-  background:var(--bg);
-  color:var(--ink);
-  font-family:Nunito,sans-serif;
+ margin:0;background:#eef1f6;color:#243249;
+ font-family:Nunito,sans-serif;overflow:hidden;
 }
-button{font-family:inherit;cursor:pointer;border:0;font-weight:900}
+button{font:inherit;cursor:pointer;border:0}
 button:active{transform:scale(.97)}
-.game{
-  max-width:1500px;
-  margin:auto;
-  padding:15px;
-  display:grid;
-  grid-template-columns:210px minmax(0,1fr) 255px;
-  gap:15px;
+
+#game{
+ display:grid;
+ grid-template-columns:220px 1fr 285px;
+ height:100vh;padding:12px;gap:12px;
 }
 .panel{
-  background:white;
-  border:1px solid var(--line);
-  border-radius:18px;
-  box-shadow:0 5px 20px #26344908;
+ background:#fff;border:1px solid #e6eaf0;
+ border-radius:17px;box-shadow:0 5px 20px #24324908;
 }
-.brand{padding:19px}
+.left,.right{display:flex;flex-direction:column;gap:12px;min-height:0}
+.brand{padding:18px}
 .logo{font-size:25px;font-weight:1000;letter-spacing:-1px}
-.logo span{color:var(--blue)}
-.tag{font-size:10px;color:var(--muted);font-weight:900;letter-spacing:1px}
-.nav{padding:9px;margin-top:12px;display:grid;gap:5px}
+.logo span{color:#5685ed}
+.subtitle{font-size:9px;letter-spacing:1.4px;color:#98a3b3;font-weight:900}
+.nav{padding:9px;display:grid;gap:5px}
 .nav button{
-  background:white;color:#667287;text-align:left;
-  padding:12px;border-radius:11px;font-size:13px;
+ background:white;color:#738095;text-align:left;
+ padding:12px;border-radius:10px;font-weight:900;font-size:13px;
 }
-.nav button:hover,.nav button.active{
-  background:#edf3ff;color:var(--blue-dark);
+.nav button:hover,.nav button.active{background:#edf3ff;color:#4e7bdf}
+.profile{padding:15px}
+.profilehead{display:flex;justify-content:space-between;font-size:13px;font-weight:900}
+.progress{height:8px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:10px 0}
+.progress i{height:100%;display:block;background:#55c99b;width:0%;transition:.3s}
+.muted{font-size:11px;color:#929eaf;font-weight:800}
+.center{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.topbar{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:12px 17px;gap:10px;
 }
-.levelbox{padding:16px;margin-top:12px}
-.levelrow{display:flex;justify-content:space-between;font-weight:900;font-size:13px}
-.bar{height:9px;background:#edf0f5;border-radius:20px;overflow:hidden;margin-top:10px}
-.bar i{display:block;height:100%;background:var(--green);width:0%;transition:.3s}
-.muted{font-size:11px;color:var(--muted);font-weight:800}
-.center{display:flex;flex-direction:column;gap:13px;min-width:0}
-.topbar{padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.topbar b{font-size:19px}
+.topbar h2{font-size:17px;margin:0}
+.topbar .muted{margin-top:3px}
 .stats{display:flex;gap:7px;flex-wrap:wrap}
-.pill{background:#f1f4f9;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:1000}
-.pill.money{background:#e8faf1;color:#18845e}
-.store{
-  position:relative;
-  overflow:hidden;
-  background:#c5e5d9;
-  border:1px solid #b6d7ca;
-  border-radius:20px;
+.stat{
+ background:#f1f4f9;border-radius:10px;padding:9px 12px;
+ font-size:12px;font-weight:1000;white-space:nowrap;
 }
-canvas{width:100%;height:auto;display:block}
-.storetitle,.storestatus,.storehint{
-  position:absolute;
-  background:#ffffffed;
-  border-radius:10px;
-  padding:9px 12px;
-  font-size:11px;
-  font-weight:1000;
-  box-shadow:0 3px 12px #26344915;
+.stat.cash{background:#e7f8ef;color:#16865e}
+.viewport{
+ flex:1;min-height:250px;position:relative;overflow:hidden;
+ border-radius:19px;background:#b9ddcd;
+ border:1px solid #c8ded3;
 }
-.storetitle{top:12px;left:12px}
-.storestatus{top:12px;right:12px;color:#18845e}
-.storehint{bottom:12px;left:12px}
-.controls{
-  display:flex;flex-wrap:wrap;gap:7px;
-  margin-top:8px;justify-content:center;
+#world{width:100%;height:100%;display:block;outline:none}
+.hud{
+ position:absolute;top:12px;left:12px;
+ background:#ffffffed;padding:10px 13px;border-radius:11px;
+ box-shadow:0 4px 15px #1c304018;
+ font-size:11px;font-weight:1000;pointer-events:none;
 }
-.key{
-  background:white;border:1px solid #e1e6ed;
-  border-radius:7px;padding:5px 9px;
-  font-size:10px;font-weight:1000;color:#627087;
+.hudright{
+ position:absolute;top:12px;right:12px;
+ background:#e6f8ef;color:#18865e;
+ padding:9px 12px;border-radius:10px;
+ font-size:11px;font-weight:1000;
 }
-.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.hudbottom{
+ position:absolute;bottom:12px;left:12px;
+ background:#ffffffed;padding:9px 12px;
+ border-radius:10px;font-size:10px;font-weight:900;
+}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .action{
-  padding:12px;border-radius:11px;
-  color:white;background:var(--blue);
-  box-shadow:0 4px 0 var(--blue-dark);
+ padding:12px 5px;background:#5685ed;color:white;
+ border-radius:11px;font-size:11px;font-weight:1000;
+ box-shadow:0 3px 0 #3868c8;
 }
-.action.green{background:var(--green);box-shadow:0 4px 0 #26966c}
-.action.yellow{background:var(--yellow);color:#715400;box-shadow:0 4px 0 #dfb64c}
-.action:active{transform:translateY(3px);box-shadow:none}
+.action.green{background:#42b98c;box-shadow:0 3px 0 #26936b}
+.action.yellow{background:#f4c85d;color:#70500b;box-shadow:0 3px 0 #d9a83c}
+.action.dark{background:#34445e;box-shadow:0 3px 0 #233249}
 .card{padding:15px}
-.title{font-size:14px;font-weight:1000;margin-bottom:12px}
+.cardtitle{font-size:13px;font-weight:1000;margin-bottom:12px}
 .product{
-  display:flex;align-items:center;gap:9px;
-  padding:9px 0;border-bottom:1px solid #f0f2f6;
+ display:flex;align-items:center;gap:9px;
+ padding:8px 0;border-bottom:1px solid #f0f2f6;
 }
 .product:last-child{border:0}
-.prodicon{font-size:20px;background:#f1f5fa;padding:7px;border-radius:10px}
-.prodinfo{flex:1;font-size:12px;font-weight:1000}
-.stock{font-size:10px;color:var(--muted)}
-.stock.low{color:#e16d5c}
-.smallbtn{background:#edf3ff;color:var(--blue-dark);padding:7px 10px;border-radius:8px}
-.task{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eee;font-size:11px;font-weight:900}
-.log{font-size:11px;color:var(--muted);line-height:1.9}
-.right{display:flex;flex-direction:column;gap:12px}
+.iconbox{font-size:20px;background:#f1f4f9;padding:8px;border-radius:10px}
+.productinfo{flex:1;font-size:12px;font-weight:1000}
+.productinfo small{display:block;color:#929eaf;font-size:10px}
+.product button{
+ background:#edf3ff;color:#4e7bdf;
+ border-radius:8px;padding:7px 10px;font-weight:1000;
+}
+.right{overflow-y:auto}
+.goal{
+ display:flex;justify-content:space-between;
+ padding:8px 0;border-bottom:1px solid #f0f2f6;
+ font-size:11px;font-weight:900;
+}
+.feed{font-size:11px;color:#778498;line-height:1.9}
 .modalback{
-  position:fixed;inset:0;background:#17243c99;
-  display:none;place-items:center;padding:15px;z-index:20;
+ display:none;position:fixed;inset:0;z-index:10;
+ background:#14223899;place-items:center;padding:15px;
 }
 .modalback.show{display:grid}
 .modal{
-  background:white;border-radius:20px;padding:22px;
-  width:min(550px,100%);max-height:85vh;overflow:auto;
-  box-shadow:0 25px 80px #17243c44;
+ background:white;width:min(600px,100%);
+ max-height:85vh;overflow:auto;padding:21px;
+ border-radius:20px;box-shadow:0 25px 80px #17243c55;
 }
 .modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
 .modalhead h2{margin:0;font-size:20px}
 .close{background:#edf1f6;padding:9px 13px;border-radius:9px}
 .shopgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.shopitem{border:1px solid var(--line);padding:13px;border-radius:13px}
-.shopitem .emoji{font-size:27px}
-.shopitem b{font-size:13px}
-.shopitem p{font-size:11px;color:var(--muted);min-height:27px}
-.shopitem button{width:100%;padding:10px;border-radius:9px;background:#edf3ff;color:var(--blue-dark)}
+.shopitem{border:1px solid #e9edf2;border-radius:13px;padding:13px}
+.shopitem .emoji{font-size:28px}
+.shopitem b{display:block;font-size:13px;margin-top:5px}
+.shopitem p{font-size:11px;color:#8793a5;min-height:28px}
+.shopitem button{
+ background:#edf3ff;color:#4774d3;
+ border-radius:9px;padding:10px;width:100%;font-weight:1000;
+}
+.shopitem button:disabled{opacity:.45;cursor:not-allowed}
 .toast{
-  position:fixed;bottom:20px;left:50%;
-  transform:translate(-50%,20px);
-  background:#263449;color:white;
-  padding:12px 19px;border-radius:12px;
-  font-size:13px;font-weight:900;
-  opacity:0;transition:.25s;z-index:30;pointer-events:none;
+ position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);
+ opacity:0;pointer-events:none;z-index:30;
+ background:#25354d;color:white;border-radius:12px;
+ padding:12px 19px;font-size:12px;font-weight:1000;transition:.2s;
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.mobilecontrols{display:none;gap:8px;justify-content:center;margin-top:8px}
-.mobilecontrols button{
-  width:48px;height:45px;border-radius:12px;
-  background:white;border:1px solid var(--line);
-  font-size:18px;color:var(--ink);
-}
+.mobile{display:none;grid-template-columns:repeat(3,46px);gap:5px;justify-content:center}
+.mobile button{height:40px;border-radius:9px;background:white;font-weight:1000}
+.mobile .blank{visibility:hidden}
 @media(max-width:1050px){
- .game{grid-template-columns:180px 1fr}
- .right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}
+ #game{grid-template-columns:180px 1fr}
+ .right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;overflow:auto}
 }
 @media(max-width:650px){
- .game{display:flex;flex-direction:column;padding:8px}
- .brand{padding:11px}
- .nav{display:flex;overflow-x:auto}
+ body{overflow:auto}
+ #game{height:auto;min-height:100vh;display:flex;flex-direction:column;padding:7px}
+ .brand{padding:10px}
+ .nav{display:flex;overflow:auto}
  .nav button{white-space:nowrap}
- .levelbox{display:none}
+ .profile{display:none}
+ .viewport{height:55vh;flex:none}
+ .actions{grid-template-columns:1fr 1fr}
+ .right{display:flex;overflow:visible}
+ .mobile{display:grid}
  .topbar{align-items:flex-start;flex-direction:column}
- .right{display:flex;flex-direction:column}
- .actions{grid-template-columns:1fr}
- .shopgrid{grid-template-columns:1fr 1fr}
- .storehint{font-size:9px}
- .mobilecontrols{display:flex}
+ .stats{width:100%}
+ .stat{padding:7px}
 }
 </style>
 </head>
 
 <body>
-<div class="game">
+<div id="game">
 
-<aside>
- <section class="panel brand">
+<aside class="left">
+ <div class="panel brand">
   <div class="logo">MINI<span>MART</span> ✦</div>
-  <div class="tag">YOUR SUPERMARKET EMPIRE</div>
- </section>
+  <div class="subtitle">YOUR STORE. YOUR EMPIRE.</div>
+ </div>
 
  <nav class="panel nav">
-  <button class="active" data-page="store">🏪 Store</button>
-  <button data-page="stock">📦 Stockroom</button>
-  <button data-page="shop">🛒 Upgrades</button>
-  <button data-page="stats">📊 Statistics</button>
+  <button class="active" data-tab="store">🏪 Store</button>
+  <button data-tab="inventory">📦 Inventory</button>
+  <button data-tab="upgrades">🚀 Upgrades</button>
+  <button data-tab="staff">👨‍💼 Employees</button>
+  <button data-tab="stats">📊 Statistics</button>
  </nav>
 
- <section class="panel levelbox">
-  <div class="levelrow"><span>⭐ Store level</span><span id="level">1</span></div>
-  <div class="bar"><i id="xpbar"></i></div>
+ <div class="panel profile">
+  <div class="profilehead"><span>⭐ Store level</span><span id="level">1</span></div>
+  <div class="progress"><i id="xpbar"></i></div>
   <div class="muted" id="xptext">0 / 100 XP</div>
-  <p class="muted">Grow your store to unlock more upgrades!</p>
- </section>
+  <p class="muted">Keep growing your supermarket to unlock new products and equipment.</p>
+ </div>
 </aside>
 
 <main class="center">
  <header class="panel topbar">
   <div>
    <div class="muted" id="daylabel">MONDAY · DAY 1</div>
-   <b>Welcome back, Boss! 👋</b>
+   <h2>Welcome back, Boss! 👋</h2>
   </div>
   <div class="stats">
-   <div class="pill money">💵 $<span id="cash">250</span></div>
-   <div class="pill">⭐ <span id="leveltop">1</span></div>
-   <div class="pill">👥 <span id="customers">0</span></div>
+   <div class="stat cash">💵 $<span id="cash">500</span></div>
+   <div class="stat">⭐ <span id="leveltop">1</span></div>
+   <div class="stat">👥 <span id="customers">0</span></div>
   </div>
  </header>
 
- <section class="store">
-  <div class="storetitle">🏪 MINI MART · MAIN FLOOR</div>
-  <div class="storestatus" id="status">● STORE OPEN</div>
-  <canvas id="scene" width="1000" height="650"></canvas>
-  <div class="storehint" id="hint">WASD / Arrow Keys to walk · E to interact</div>
+ <section class="viewport">
+  <canvas id="world"></canvas>
+  <div class="hud">🏪 MINI MART · MAIN STORE</div>
+  <div class="hudright" id="openstatus">● OPEN</div>
+  <div class="hudbottom">WASD to move · SHIFT to run · E to interact</div>
  </section>
 
- <div class="controls">
-  <span class="key">W A S D — MOVE</span>
-  <span class="key">E — INTERACT</span>
-  <span class="key">SHIFT — RUN</span>
+ <div class="mobile">
+  <button class="blank"></button><button data-move="w">▲</button><button class="blank"></button>
+  <button data-move="a">◀</button><button data-move="s">▼</button><button data-move="d">▶</button>
  </div>
 
- <div class="mobilecontrols">
-  <button data-key="ArrowLeft">←</button>
-  <button data-key="ArrowUp">↑</button>
-  <button data-key="ArrowDown">↓</button>
-  <button data-key="ArrowRight">→</button>
-  <button id="mobileinteract">E</button>
+ <div class="actions">
+  <button class="action green" id="restock">📦 Restock</button>
+  <button class="action" id="inventory">🛒 Inventory</button>
+  <button class="action yellow" id="toggle">⏸ Close store</button>
+  <button class="action dark" id="nextday">🌙 End day</button>
  </div>
-
- <section class="panel card">
-  <div class="title">⚡ QUICK ACTIONS</div>
-  <div class="actions">
-   <button class="action green" id="restockall">📦 Restock shelves</button>
-   <button class="action" id="toggle">⏸ Close store</button>
-   <button class="action yellow" id="nextday">🌙 End day</button>
-  </div>
- </section>
 </main>
 
 <aside class="right">
  <section class="panel card">
-  <div class="title">🎯 DAILY GOALS</div>
-  <div class="task"><span>🛍️ Sell 5 products</span><span id="sellgoal">0/5</span></div>
-  <div class="task"><span>💰 Earn $50</span><span id="earngoal">$0/$50</span></div>
-  <div class="bar"><i id="goalbar"></i></div>
+  <div class="cardtitle">🎯 DAILY GOALS</div>
+  <div class="goal"><span>🛍️ Sell 5 items</span><span id="sellgoal">0/5</span></div>
+  <div class="goal"><span>💰 Earn $100</span><span id="earngoal">$0/$100</span></div>
+  <div class="progress"><i id="goalbar"></i></div>
  </section>
 
  <section class="panel card">
-  <div class="title">📦 SHELF STATUS</div>
-  <div id="products"></div>
-  <button class="action" style="width:100%;margin-top:12px" id="openstock">Manage stockroom →</button>
+  <div class="cardtitle">📦 PRODUCT STOCK</div>
+  <div id="productlist"></div>
  </section>
 
  <section class="panel card">
-  <div class="title">💬 STORE UPDATES</div>
-  <div class="log" id="log">Welcome to your new store!</div>
+  <div class="cardtitle">💬 STORE ACTIVITY</div>
+  <div class="feed" id="feed">Welcome to MINI MART!</div>
  </section>
 </aside>
 </div>
 
-<div class="toast" id="toast"></div>
-
 <div class="modalback" id="modalback">
  <div class="modal">
   <div class="modalhead">
-   <h2 id="modaltitle">Stockroom</h2>
-   <button class="close" id="closemodal">✕</button>
+   <h2 id="modaltitle">Store</h2>
+   <button class="close" id="close">✕</button>
   </div>
   <div id="modalcontent"></div>
  </div>
 </div>
+<div class="toast" id="toast"></div>
 
-<script>
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"
+ }
+}
+</script>
+
+<script type="module">
+import * as THREE from "three";
+
+/* =====================================
+   GAME DATA
+===================================== */
+
 const $=id=>document.getElementById(id);
 
 const products=[
- {id:"soda",name:"Soda",icon:"🥤",price:8,cost:3,stock:15,cap:30},
- {id:"chips",name:"Chips",icon:"🍟",price:6,cost:2,stock:15,cap:30},
- {id:"bread",name:"Bread",icon:"🍞",price:10,cost:4,stock:12,cap:30},
- {id:"milk",name:"Milk",icon:"🥛",price:12,cost:5,stock:10,cap:30},
- {id:"candy",name:"Candy",icon:"🍬",price:5,cost:1,stock:20,cap:30},
- {id:"apples",name:"Apples",icon:"🍎",price:7,cost:2,stock:12,cap:30},
- {id:"pizza",name:"Pizza",icon:"🍕",price:16,cost:7,stock:0,cap:30},
- {id:"cake",name:"Cake",icon:"🍰",price:18,cost:8,stock:0,cap:30}
+ {id:"soda",name:"Soda",emoji:"🥤",price:8,cost:3,stock:20,cap:40,color:0x48a9db,unlock:1},
+ {id:"chips",name:"Chips",emoji:"🍟",price:6,cost:2,stock:20,cap:40,color:0xe5b34b,unlock:1},
+ {id:"bread",name:"Bread",emoji:"🍞",price:10,cost:4,stock:15,cap:40,color:0xc68b52,unlock:1},
+ {id:"milk",name:"Milk",emoji:"🥛",price:12,cost:5,stock:15,cap:40,color:0xe6f2f5,unlock:1},
+ {id:"candy",name:"Candy",emoji:"🍬",price:5,cost:1,stock:20,cap:40,color:0xd87ca7,unlock:1},
+ {id:"apples",name:"Apples",emoji:"🍎",price:7,cost:2,stock:15,cap:40,color:0x65ae67,unlock:1},
+ {id:"pizza",name:"Pizza",emoji:"🍕",price:16,cost:7,stock:0,cap:40,color:0xd88d53,unlock:3},
+ {id:"cake",name:"Cake",emoji:"🍰",price:18,cost:8,stock:0,cap:40,color:0xd78aab,unlock:4},
+ {id:"cereal",name:"Cereal",emoji:"🥣",price:14,cost:6,stock:0,cap:40,color:0xd6a54b,unlock:5}
 ];
 
-const freshState=()=>({
- cash:250,level:1,xp:0,day:1,open:true,
- sold:0,earned:0,totalEarned:0,totalSold:0,
- served:0,tick:0,
- upgrades:{shelves:0,marketing:0,checkout:0},
- player:{x:500,y:505},
- unlocked:["soda","chips","bread","milk","candy","apples"]
+const defaultState=()=>({
+ cash:500,level:1,xp:0,day:1,open:true,
+ sold:0,earned:0,totalSold:0,totalEarned:0,
+ customersServed:0,
+ upgrades:{shelves:0,marketing:0,checkout:0,decor:0},
+ employees:0
 });
 
-let state=freshState();
+let state=defaultState();
+let feed=[];
 let customers=[];
-let messages=[];
-let keys={};
+let customerTimer=0;
+let gameClock=0;
 let toastTimer;
+let keys={};
+let player={x:0,z:6.4};
+let gameObjects=[];
+let obstacles=[];
+let shelfMeshes=[];
+
+/* =====================================
+   SAVE SYSTEM
+===================================== */
 
 function save(){
- localStorage.setItem("minimart-save",JSON.stringify({state,products}));
+ localStorage.setItem("minimart3d-save",JSON.stringify({
+  state,products:products.map(p=>({id:p.id,stock:p.stock,cap:p.cap}))
+ }));
 }
 
 function load(){
  try{
-  const data=JSON.parse(localStorage.getItem("minimart-save"));
-  if(data){
-   state={...freshState(),...data.state};
-   state.upgrades={...freshState().upgrades,...(data.state.upgrades||{})};
-   state.player={...freshState().player,...(data.state.player||{})};
-   if(data.products){
-    data.products.forEach(saved=>{
-     const p=products.find(x=>x.id===saved.id);
-     if(p)Object.assign(p,saved);
-    });
-   }
-  }
+  const d=JSON.parse(localStorage.getItem("minimart3d-save"));
+  if(!d)return;
+  state={...defaultState(),...d.state};
+  state.upgrades={...defaultState().upgrades,...(d.state.upgrades||{})};
+  if(d.products)d.products.forEach(saved=>{
+   const p=products.find(x=>x.id===saved.id);
+   if(p){p.stock=saved.stock;p.cap=saved.cap;}
+  });
  }catch(e){}
 }
 
-function notify(message){
- $("toast").textContent=message;
+/* =====================================
+   INTERFACE
+===================================== */
+
+function notify(t){
+ $("toast").textContent=t;
  $("toast").classList.add("show");
  clearTimeout(toastTimer);
  toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2200);
 }
 
-function log(message){
- messages.unshift("• "+message);
- messages=messages.slice(0,5);
- $("log").innerHTML=messages.join("<br>");
+function log(t){
+ feed.unshift("• "+t);
+ feed=feed.slice(0,6);
+ $("feed").innerHTML=feed.join("<br>");
 }
 
-function addXP(n){
+function xp(n){
  state.xp+=n;
  while(state.xp>=100){
   state.xp-=100;
   state.level++;
-  notify("⭐ STORE LEVEL UP! Level "+state.level);
-  log("Your store reached level "+state.level+"!");
+  notify("⭐ STORE LEVEL "+state.level+"!");
+  log("Your supermarket leveled up!");
+  unlockProducts();
  }
 }
 
-function update(){
+function unlockProducts(){
+ for(const p of products){
+  if(p.unlock===state.level && !p.stock && !p.unlocked){
+   p.stock=10;
+   p.unlocked=true;
+   notify("New product unlocked: "+p.name);
+  }
+ }
+}
+
+function updateUI(){
  $("cash").textContent=Math.floor(state.cash);
  $("level").textContent=state.level;
  $("leveltop").textContent=state.level;
- $("customers").textContent=state.served;
+ $("customers").textContent=state.customersServed;
+ $("xpbar").style.width=state.xp+"%";
+ $("xptext").textContent=state.xp+" / 100 XP";
+ $("openstatus").textContent=state.open?"● OPEN":"● CLOSED";
+ $("openstatus").style.color=state.open?"#18865e":"#c44";
+ $("toggle").textContent=state.open?"⏸ Close store":"▶ Open store";
 
  const days=["MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY","SUNDAY"];
  $("daylabel").textContent=days[(state.day-1)%7]+" · DAY "+state.day;
 
- $("xpbar").style.width=state.xp+"%";
- $("xptext").textContent=state.xp+" / 100 XP";
-
- $("status").textContent=state.open?"● STORE OPEN":"● STORE CLOSED";
- $("status").style.color=state.open?"#18845e":"#c44";
- $("toggle").textContent=state.open?"⏸ Close store":"▶ Open store";
-
  $("sellgoal").textContent=Math.min(5,state.sold)+"/5";
- $("earngoal").textContent="$"+Math.min(50,state.earned)+"/$50";
+ $("earngoal").textContent="$"+Math.min(100,state.earned)+"/$100";
+ const progress=(Math.min(5,state.sold)/5+Math.min(100,state.earned)/100)/2;
+ $("goalbar").style.width=(progress*100)+"%";
 
- const done=(state.sold>=5?1:0)+(state.earned>=50?1:0);
- $("goalbar").style.width=(done*50)+"%";
-
- $("products").innerHTML=products.filter(p=>state.unlocked.includes(p.id)).map(p=>`
+ $("productlist").innerHTML=products.filter(p=>p.unlock<=state.level).map(p=>`
   <div class="product">
-   <div class="prodicon">${p.icon}</div>
-   <div class="prodinfo">${p.name}
-    <div class="stock ${p.stock<4?"low":""}">${p.stock} in stock · $${p.price}</div>
-   </div>
-   <button class="smallbtn" data-buy="${p.id}">+</button>
+   <div class="iconbox">${p.emoji}</div>
+   <div class="productinfo">${p.name}<small>${p.stock} in stock · $${p.price}</small></div>
+   <button data-order="${p.id}">+</button>
   </div>
  `).join("");
 
- document.querySelectorAll("[data-buy]").forEach(b=>{
-  b.onclick=()=>buyStock(b.dataset.buy,5);
+ document.querySelectorAll("[data-order]").forEach(b=>{
+  b.onclick=()=>orderStock(b.dataset.order,5);
  });
 
+ refreshShelves();
  save();
 }
 
-function buyStock(id,quantity){
- const p=products.find(x=>x.id===id);
- if(!p||!state.unlocked.includes(id))return;
- const amount=Math.min(quantity,p.cap-p.stock);
- const cost=amount*p.cost;
+/* =====================================
+   STOCK MANAGEMENT
+===================================== */
+
+function orderStock(id,n){
+ const p=products.find(p=>p.id===id);
+ if(!p)return;
+ if(state.level<p.unlock)return notify("Unlock this product first!");
+ const amount=Math.min(n,p.cap-p.stock);
  if(amount<=0)return notify("Shelf is full!");
+ const cost=amount*p.cost;
  if(state.cash<cost)return notify("Not enough money!");
+
  state.cash-=cost;
  p.stock+=amount;
- log("Restocked "+p.name+".");
- update();
- notify("📦 "+amount+" "+p.name+" added!");
+ log("Ordered "+amount+" "+p.name+".");
+ updateUI();
+ notify("📦 Stock delivered!");
 }
 
 function restockAll(){
- let cost=products.filter(p=>state.unlocked.includes(p.id))
-  .reduce((a,p)=>a+Math.min(5,p.cap-p.stock)*p.cost,0);
- if(cost===0)return notify("Shelves are full!");
- if(state.cash<cost)return notify("Not enough cash!");
- products.filter(p=>state.unlocked.includes(p.id))
-  .forEach(p=>p.stock+=Math.min(5,p.cap-p.stock));
- state.cash-=cost;
- log("Restocked all shelves.");
- update();
- notify("Shelves restocked! -$"+cost);
+ let total=0;
+ products.filter(p=>p.unlock<=state.level).forEach(p=>{
+  const n=Math.min(5,p.cap-p.stock);
+  total+=n*p.cost;
+ });
+ if(total===0)return notify("Your shelves are full!");
+ if(state.cash<total)return notify("Not enough money!");
+
+ products.filter(p=>p.unlock<=state.level).forEach(p=>{
+  p.stock+=Math.min(5,p.cap-p.stock);
+ });
+ state.cash-=total;
+ updateUI();
+ notify("All shelves restocked!");
 }
 
-function sale(){
- if(!state.open)return;
- const available=products.filter(p=>p.stock>0&&state.unlocked.includes(p.id));
- if(!available.length){
-  log("A customer couldn't find anything to buy.");
-  return;
- }
+$("restock").onclick=restockAll;
 
- const p=available[Math.floor(Math.random()*available.length)];
- p.stock--;
- state.cash+=p.price;
- state.earned+=p.price;
- state.totalEarned+=p.price;
- state.sold++;
- state.totalSold++;
- state.served++;
- addXP(5);
+/* =====================================
+   MODALS
+===================================== */
 
- log("Customer bought "+p.name+" for $"+p.price+"!");
- update();
-}
-
-$("restockall").onclick=restockAll;
-
-$("toggle").onclick=()=>{
- state.open=!state.open;
- log(state.open?"Store opened!":"Store closed.");
- update();
- notify(state.open?"Doors open!":"Store closed.");
-};
-
-$("nextday").onclick=()=>{
- state.day++;
- state.sold=0;
- state.earned=0;
- const rent=20+state.level*5;
- state.cash=Math.max(0,state.cash-rent);
- state.open=true;
- log("New day! Daily expenses: $"+rent);
- update();
- notify("🌅 Day "+state.day+" begins!");
-};
-
-function openModal(title,html){
+function modal(title,html){
  $("modaltitle").textContent=title;
  $("modalcontent").innerHTML=html;
  $("modalback").classList.add("show");
 }
+function closeModal(){$("modalback").classList.remove("show");}
+$("close").onclick=closeModal;
+$("modalback").onclick=e=>{if(e.target===$("modalback"))closeModal();};
 
-function closeModal(){
- $("modalback").classList.remove("show");
-}
-$("closemodal").onclick=closeModal;
-$("modalback").onclick=e=>{
- if(e.target===$("modalback"))closeModal();
-};
-
-function stockModal(){
- openModal("📦 Stockroom",`
-  <p class="muted">Order stock in bundles of five.</p>
+function inventoryModal(){
+ modal("📦 Inventory",`
+  <p class="muted">Manage your products and order new stock.</p>
   <div class="shopgrid">
-  ${products.map(p=>{
-   const unlocked=state.unlocked.includes(p.id);
-   return `<div class="shopitem">
-    <div class="emoji">${p.icon}</div>
+  ${products.filter(p=>p.unlock<=state.level).map(p=>`
+   <div class="shopitem">
+    <div class="emoji">${p.emoji}</div>
     <b>${p.name}</b>
-    <p>${unlocked?p.stock+"/"+p.cap+" in stock":"Locked product"} · $${p.cost} each</p>
-    <button ${!unlocked?"disabled":""} data-order="${p.id}">${unlocked?"Order 5 · $"+p.cost*5:"Locked"}</button>
-   </div>`;
-  }).join("")}
+    <p>${p.stock} in stock · $${p.cost} per unit</p>
+    <button data-stock="${p.id}">Order 5 · $${p.cost*5}</button>
+   </div>
+  `).join("")}
   </div>
  `);
- document.querySelectorAll("[data-order]").forEach(b=>{
-  b.onclick=()=>buyStock(b.dataset.order,5);
+ document.querySelectorAll("[data-stock]").forEach(b=>{
+  b.onclick=()=>orderStock(b.dataset.stock,5);
  });
 }
 
-function shopModal(){
- const upgrades=[
-  {id:"shelves",name:"Bigger Shelves",icon:"🗄️",desc:"Increase capacity of every product.",base:100},
-  {id:"marketing",name:"Local Marketing",icon:"📣",desc:"Attract more shoppers.",base:125},
-  {id:"checkout",name:"Quick Checkout",icon:"💳",desc:"Improve customer flow.",base:150}
- ];
+const upgradeData=[
+ {id:"shelves",name:"Premium Shelving",emoji:"🗄️",description:"Increase product storage capacity.",base:120},
+ {id:"marketing",name:"Store Marketing",emoji:"📣",description:"Bring more customers into your store.",base:150},
+ {id:"checkout",name:"Fast Checkout",emoji:"💳",description:"Reduce customer waiting time.",base:175},
+ {id:"decor",name:"Store Decoration",emoji:"🌿",description:"Improve your store's appearance and value.",base:100}
+];
 
- openModal("🛒 Store Upgrades",`
-  <p class="muted">Invest your profits into your supermarket.</p>
+function upgradesModal(){
+ modal("🚀 Store Upgrades",`
+  <p class="muted">Build a better supermarket by investing your profits.</p>
   <div class="shopgrid">
-  ${upgrades.map(u=>{
-   let lvl=state.upgrades[u.id];
+  ${upgradeData.map(u=>{
+   const lv=state.upgrades[u.id];
    return `<div class="shopitem">
-    <div class="emoji">${u.icon}</div>
-    <b>${u.name} · Lv.${lvl}</b>
-    <p>${u.desc}</p>
-    <button data-upgrade="${u.id}">Upgrade · $${u.base*(lvl+1)}</button>
+    <div class="emoji">${u.emoji}</div>
+    <b>${u.name} · Lv.${lv}</b>
+    <p>${u.description}</p>
+    <button data-up="${u.id}">Upgrade · $${u.base*(lv+1)}</button>
    </div>`;
   }).join("")}
   </div>
-  <p class="muted">Products unlock as your store grows.</p>
  `);
-
- document.querySelectorAll("[data-upgrade]").forEach(b=>{
-  b.onclick=()=>upgrade(b.dataset.upgrade);
+ document.querySelectorAll("[data-up]").forEach(b=>{
+  b.onclick=()=>purchaseUpgrade(b.dataset.up);
  });
 }
 
-function upgrade(id){
- const bases={shelves:100,marketing:125,checkout:150};
- const cost=bases[id]*(state.upgrades[id]+1);
- if(state.cash<cost)return notify("Not enough cash!");
+function purchaseUpgrade(id){
+ const u=upgradeData.find(x=>x.id===id);
+ const cost=u.base*(state.upgrades[id]+1);
+ if(state.cash<cost)return notify("Not enough money!");
 
  state.cash-=cost;
  state.upgrades[id]++;
 
- if(id==="shelves")products.forEach(p=>p.cap+=5);
- addXP(15);
- log("Purchased "+id+" upgrade.");
- update();
- shopModal();
+ if(id==="shelves"){
+  products.forEach(p=>p.cap+=5);
+  refreshShelves();
+ }
+ if(id==="decor")buildDecoration();
+
+ xp(15);
+ log("Purchased "+u.name+".");
+ updateUI();
+ upgradesModal();
  notify("⭐ Upgrade purchased!");
 }
 
-function statsModal(){
- openModal("📊 Store Statistics",`
+function staffModal(){
+ const cost=250+state.employees*200;
+ modal("👨‍💼 Employees",`
   <div class="shopgrid">
-   <div class="shopitem"><b>💰 Total earned</b><p>$${state.totalEarned}</p></div>
-   <div class="shopitem"><b>🛍️ Products sold</b><p>${state.totalSold}</p></div>
-   <div class="shopitem"><b>👥 Customers served</b><p>${state.served}</p></div>
-   <div class="shopitem"><b>⭐ Store level</b><p>${state.level}</p></div>
-   <div class="shopitem"><b>📅 Days open</b><p>${state.day}</p></div>
-   <div class="shopitem"><b>💵 Cash</b><p>$${state.cash}</p></div>
+   <div class="shopitem">
+    <div class="emoji">🧑‍💼</div>
+    <b>Store Assistant</b>
+    <p>Automatically helps restock products over time. You currently employ ${state.employees} assistants.</p>
+    <button id="hire" ${state.cash<cost?"disabled":""}>Hire · $${cost}</button>
+   </div>
+   <div class="shopitem">
+    <div class="emoji">🧾</div>
+    <b>Checkout Team</b>
+    <p>Your checkout upgrade improves customer processing speed.</p>
+    <button id="checkoutupgrade">View upgrades</button>
+   </div>
   </div>
-  <button class="action" style="width:100%;margin-top:15px" id="resetgame">Reset progress</button>
  `);
- $("resetgame").onclick=()=>{
-  if(confirm("Are you sure you want to reset everything?")){
-   localStorage.removeItem("minimart-save");
+ $("hire").onclick=()=>{
+  if(state.cash<cost)return notify("Not enough money!");
+  state.cash-=cost;
+  state.employees++;
+  addEmployeeVisual();
+  log("Hired a new assistant.");
+  updateUI();
+  staffModal();
+  notify("New employee hired!");
+ };
+ $("checkoutupgrade").onclick=upgradesModal;
+}
+
+function addEmployeeVisual(){
+ if(!sceneReady)return;
+ const employee=makePerson(0xffa75c,0.43);
+ employee.position.set(1.5,0,5.4);
+ scene.add(employee);
+}
+
+function statsModal(){
+ modal("📊 Statistics",`
+  <div class="shopgrid">
+   <div class="shopitem"><b>💰 Total revenue</b><p>$${state.totalEarned}</p></div>
+   <div class="shopitem"><b>🛍️ Items sold</b><p>${state.totalSold}</p></div>
+   <div class="shopitem"><b>👥 Customers served</b><p>${state.customersServed}</p></div>
+   <div class="shopitem"><b>⭐ Store level</b><p>${state.level}</p></div>
+   <div class="shopitem"><b>📅 Days</b><p>${state.day}</p></div>
+   <div class="shopitem"><b>💵 Balance</b><p>$${state.cash}</p></div>
+  </div>
+  <button id="reset" class="action dark" style="width:100%;margin-top:15px">Reset game progress</button>
+ `);
+ $("reset").onclick=()=>{
+  if(confirm("Reset all MINI MART progress?")){
+   localStorage.removeItem("minimart3d-save");
    location.reload();
   }
  };
 }
 
-document.querySelectorAll("[data-page]").forEach(b=>{
+document.querySelectorAll("[data-tab]").forEach(b=>{
  b.onclick=()=>{
-  document.querySelectorAll("[data-page]").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll("[data-tab]").forEach(x=>x.classList.remove("active"));
   b.classList.add("active");
-  if(b.dataset.page==="stock")stockModal();
-  if(b.dataset.page==="shop")shopModal();
-  if(b.dataset.page==="stats")statsModal();
-  if(b.dataset.page==="store")closeModal();
+  const tab=b.dataset.tab;
+  if(tab==="store")closeModal();
+  if(tab==="inventory")inventoryModal();
+  if(tab==="upgrades")upgradesModal();
+  if(tab==="staff")staffModal();
+  if(tab==="stats")statsModal();
  };
 });
-$("openstock").onclick=stockModal;
 
-// GAME WORLD
-const canvas=$("scene");
-const ctx=canvas.getContext("2d");
+$("inventory").onclick=inventoryModal;
+$("toggle").onclick=()=>{
+ state.open=!state.open;
+ log(state.open?"Store opened!":"Store closed.");
+ updateUI();
+};
+$("nextday").onclick=()=>{
+ state.day++;
+ state.sold=0;
+ state.earned=0;
+ state.open=true;
+ const rent=25+state.level*8;
+ state.cash=Math.max(0,state.cash-rent);
+ log("New day! Store expenses: $"+rent);
+ updateUI();
+ notify("🌅 Day "+state.day+" begins!");
+};
 
-let player={x:500,y:505,walk:0,dir:0};
-let lastMove=0;
+/* =====================================
+   THREE.JS ENGINE
+===================================== */
 
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const canvas=$("world");
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.25;
 
-function polygon(points,color){
- ctx.fillStyle=color;
- ctx.beginPath();
- points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
- ctx.closePath();
- ctx.fill();
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xb9d9ca);
+scene.fog=new THREE.Fog(0xb9d9ca,28,55);
+
+const camera=new THREE.PerspectiveCamera(38,1,0.1,100);
+camera.position.set(15,19,22);
+camera.lookAt(0,0,0);
+
+const ambient=new THREE.HemisphereLight(0xffffff,0x9ba78c,2.0);
+scene.add(ambient);
+
+const sun=new THREE.DirectionalLight(0xfff4df,3.1);
+sun.position.set(-8,18,9);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-18;
+sun.shadow.camera.right=18;
+sun.shadow.camera.top=18;
+sun.shadow.camera.bottom=-18;
+scene.add(sun);
+
+let sceneReady=false;
+
+function material(color,roughness=.8){
+ return new THREE.MeshStandardMaterial({color,roughness});
 }
 
-function rounded(x,y,w,h,r,color){
- ctx.fillStyle=color;
- ctx.beginPath();
- ctx.roundRect(x,y,w,h,r);
- ctx.fill();
+const mats={
+ floor:material(0xdccbb0),
+ tile:material(0xe9dac3),
+ wall:material(0xf1e6d6),
+ wood:material(0xb77b4f),
+ woodLight:material(0xd8a879),
+ metal:material(0x87969a,.4),
+ dark:material(0x344454,.4),
+ white:material(0xf7f5ed),
+ glass:new THREE.MeshStandardMaterial({color:0xa5d9e7,roughness:.18,transparent:true,opacity:.42}),
+ green:material(0x55a978),
+ blue:material(0x5689e3)
+};
+
+function addBox(x,y,z,w,h,d,mat,cast=true){
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ mesh.position.set(x,y+h/2,z);
+ mesh.castShadow=cast;
+ mesh.receiveShadow=true;
+ scene.add(mesh);
+ return mesh;
 }
 
-function ellipse(x,y,rx,ry,color){
- ctx.fillStyle=color;
- ctx.beginPath();
- ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);
- ctx.fill();
+function addCylinder(x,y,z,r,h,mat){
+ const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,16),mat);
+ mesh.position.set(x,y+h/2,z);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ scene.add(mesh);
+ return mesh;
 }
 
-function box(x,y,w,h,depth,color,side){
- polygon([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],color);
- polygon([[x,y+h],[x+w,y+h],[x+w-8,y+h+depth],[x-8,y+h+depth]],side);
+function addLight(x,y,z,color=0xfff0d1){
+ const light=new THREE.PointLight(color,24,8,2);
+ light.position.set(x,y,z);
+ scene.add(light);
 }
 
-function drawShelf(x,y){
- // Ground shadow
- ellipse(x+72,y+105,82,15,"#7b806c22");
+function floorTile(x,z,color){
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(1.95,.035,1.95),material(color));
+ mesh.position.set(x,.02,z);
+ mesh.receiveShadow=true;
+ scene.add(mesh);
+}
 
- // Wooden shelf sides
- polygon([[x,y],[x+12,y-4],[x+12,y+103],[x,y+108]],"#a16d49");
- polygon([[x+145,y-36],[x+158,y-39],[x+158,y+67],[x+145,y+71]],"#91603f");
+/* =====================================
+   STORE ENVIRONMENT
+===================================== */
 
- // Shelf backing
- polygon([[x+12,y-4],[x+145,y-36],[x+145,y+71],[x+12,y+103]],"#e5c69e");
+function buildStore(){
+ // Main floor
+ addBox(0,-.2,0,22,.4,17,mats.floor,false);
 
- const colors=["#eb796b","#efbd54","#6cb58a","#719de0","#cf8dbe","#e89c60"];
-
- for(let row=0;row<3;row++){
-  let sy=y+12+row*31;
-  let offset=row*7;
-
-  polygon([
-   [x+13,sy-offset],
-   [x+145,sy-32-offset],
-   [x+145,sy-23-offset],
-   [x+13,sy+9-offset]
-  ],"#f7e5c8");
-
-  for(let i=0;i<6;i++){
-   let px=x+19+i*20;
-   let py=sy-10-offset-i*5;
-   let height=13+(i%3)*3;
-
-   rounded(px,py-height,12,height,3,colors[(i+row)%colors.length]);
-   rounded(px+2,py-height+3,8,3,2,"#ffffff99");
+ for(let x=-10;x<=10;x+=2){
+  for(let z=-7;z<=7;z+=2){
+   floorTile(x,z,(Math.abs(x/2+z/2)%2===0)?0xe7d7be:0xd9c6a9);
   }
  }
 
- // Shelf edge
- polygon([[x+12,y+103],[x+145,y+71],[x+145,y+79],[x+12,y+111]],"#9d6a45");
-}
+ // Back and side walls
+ addBox(0,0,-8.5,22,5,.35,mats.wall);
+ addBox(-11,0,0,.35,5,17,mats.wall);
+ addBox(11,0,0,.35,5,17,mats.wall);
 
-function drawFridge(x,y){
- ellipse(x+55,y+128,60,12,"#667f7c25");
- rounded(x,y,110,130,10,"#78969a");
- rounded(x+6,y+6,98,116,7,"#c9e8e9");
+ // Decorative wall trim
+ addBox(0,.3,-8.25,21,.15,.1,mats.woodLight);
+ addBox(-10.75,.3,0,.1,.15,16,mats.woodLight);
+ addBox(10.75,.3,0,.1,.15,16,mats.woodLight);
 
- for(let r=0;r<3;r++){
-  rounded(x+12,y+12+r*34,86,27,4,"#effafa");
-  for(let i=0;i<4;i++){
-   let c=["#66b7df","#eab650","#7cc391","#ed8b80"];
-   rounded(x+16+i*20,y+17+r*34,13,17,3,c[(r+i)%4]);
+ // Roof sign
+ addBox(0,4.2,-8.1,6,1,.25,mats.blue);
+ addBox(0,4.23,-7.94,5.6,.75,.04,mats.white);
+ makeTextSign("MINI MART",0,4.25,-7.90,0x416fc9);
+
+ // Windows
+ for(let x of [-8,-5,5,8]){
+  addBox(x,2.5,-8.28,2.5,2,.05,mats.glass);
+  addBox(x,2.5,-8.23,.08,2.1,.07,mats.white);
+  addBox(x,2.5,-8.23,2.5,.08,.07,mats.white);
+ }
+
+ // Main entrance
+ addBox(-2,1.5,8.3,4,3,.15,mats.glass);
+ addBox(-4,1.5,8.2,.12,3.1,.15,mats.white);
+ addBox(0,1.5,8.2,.12,3.1,.15,mats.white);
+ addBox(-2,3.05,8.2,4,.12,.15,mats.white);
+
+ // Lights
+ for(let x of [-7,-2,3,8]){
+  for(let z of [-5,0,5]){
+   addBox(x,4,z,1.6,.12,.65,mats.white,false);
+   addLight(x,3.8,z);
   }
  }
- rounded(x+99,y+8,4,110,3,"#7b9b9d");
-}
 
-function drawCheckout(){
- // Shadow
- ellipse(500,470,165,22,"#5d685d30");
-
- // Counter front
- polygon([[330,373],[485,423],[485,493],[330,441]],"#a66f49");
- polygon([[485,423],[655,367],[655,435],[485,493]],"#bb8053");
- polygon([[330,373],[485,320],[655,367],[485,423]],"#e0ae79");
-
- // Counter top
- polygon([[345,369],[485,325],[637,370],[485,412]],"#f0c995");
-
- // Conveyor belt
- polygon([[363,367],[485,331],[606,368],[485,400]],"#424f5b");
- polygon([[377,367],[485,337],[590,368],[485,392]],"#687783");
-
- // Belt details
- for(let i=0;i<6;i++){
-  ellipse(405+i*25,368-i*8,3,3,"#b9c7cb");
+ // Refrigerators along left wall
+ for(let z of [-5,-1,3]){
+  buildFridge(-9.4,z);
  }
 
- // Screen
- rounded(528,318,43,30,5,"#354b60");
- rounded(532,322,35,20,3,"#8de0be");
- rounded(535,326,17,3,1,"#e9fff5");
+ // Product shelves
+ const positions=[
+  [-5,-3],[0,-3],[5,-3],
+  [-5,1],[0,1],[5,1],
+  [-5,5],[0,5],[5,5]
+ ];
 
- // Register
- rounded(583,352,38,24,5,"#f3f0e8");
- rounded(589,356,26,7,2,"#718493");
-}
+ positions.forEach((pos,i)=>buildShelf(pos[0],pos[1],i));
 
-function drawPlant(x,y){
- rounded(x-14,y,28,34,5,"#b47b54");
- for(let i=0;i<7;i++){
-  ctx.save();
-  ctx.translate(x,y+3);
-  ctx.rotate(i*.9);
-  ctx.fillStyle=i%2?"#3e966b":"#69b783";
-  ctx.beginPath();
-  ctx.ellipse(0,-18,7,18,0,0,Math.PI*2);
-  ctx.fill();
-  ctx.restore();
- }
-}
-
-function drawPerson(x,y,color,isPlayer=false){
- // Ground shadow
- ellipse(x,y+35,16,6,"#34453a30");
-
- let swing=Math.sin(state.tick*.12)*3;
-
- // Legs
- rounded(x-9,y+17+swing,9,20,4,"#35435b");
- rounded(x+2,y+17-swing,9,20,4,"#35435b");
-
- // Body
- rounded(x-14,y-5,28,29,9,color);
-
- // Arms
- rounded(x-18,y+1,7,19,4,color);
- rounded(x+11,y+1,7,19,4,color);
-
- // Head
- ellipse(x,y-16,12,13,"#f1c49f");
-
- // Hair
- ctx.fillStyle=isPlayer?"#493b32":"#665043";
- ctx.beginPath();
- ctx.arc(x,y-20,12,Math.PI,Math.PI*2);
- ctx.fill();
-
- // Face
- rounded(x-6,y-17,3,3,1,"#39404a");
- rounded(x+3,y-17,3,3,1,"#39404a");
-
- if(isPlayer){
-  // Player hat
-  rounded(x-14,y-29,28,6,3,"#4e80db");
-  rounded(x-9,y-36,18,10,4,"#4e80db");
- }
-}
-
-function drawWorld(){
- ctx.clearRect(0,0,1000,650);
-
- // Outside environment
- let sky=ctx.createLinearGradient(0,0,0,650);
- sky.addColorStop(0,"#d7efe5");
- sky.addColorStop(1,"#9bcbb8");
- rounded(0,0,1000,650,0,sky);
-
- // Garden scenery
- drawPlant(48,390);
- drawPlant(950,400);
- drawPlant(80,190);
- drawPlant(910,185);
-
- // Store walls
- polygon([[55,125],[500,20],[945,125],[500,260]],"#f4e8d7");
- polygon([[55,125],[500,260],[500,295],[55,160]],"#e3d2ba");
- polygon([[500,260],[945,125],[945,160],[500,295]],"#d4c2a9");
-
- // Floor
- polygon([[55,160],[500,295],[945,160],[945,480],[500,615],[55,480]],"#e6d3b4");
-
- // Floor shine
- polygon([[90,178],[500,302],[910,178],[910,193],[500,320],[90,193]],"#f4e4cb");
-
- // Tiles
- ctx.lineWidth=1;
- ctx.strokeStyle="#cbb795";
-
- for(let i=0;i<9;i++){
-  ctx.beginPath();
-  ctx.moveTo(70+i*105,165);
-  ctx.lineTo(500+i*0,615);
-  ctx.stroke();
- }
-
- for(let i=0;i<7;i++){
-  let y=240+i*46;
-  ctx.beginPath();
-  ctx.moveTo(65,y);
-  ctx.lineTo(940,y-135);
-  ctx.stroke();
- }
-
- // Wall lights
- for(let x of [220,500,780]){
-  rounded(x-38,70,76,12,6,"#ffffff");
-  ctx.shadowColor="#fff2bd";
-  ctx.shadowBlur=20;
-  rounded(x-28,73,56,5,3,"#fff8db");
-  ctx.shadowColor="transparent";
- }
-
- // Store sign
- rounded(367,43,266,55,13,"#5c89df");
- ctx.fillStyle="white";
- ctx.textAlign="center";
- ctx.font="900 26px Nunito";
- ctx.fillText("MINI MART",500,79);
-
- // Refrigerators
- drawFridge(83,177);
- drawFridge(807,177);
-
- // Main shelves
- drawShelf(267,160);
- drawShelf(485,160);
-
- // Additional displays
- drawShelf(175,286);
- drawShelf(630,286);
+ // Checkout counters
+ buildCheckout(-7,6.3);
+ buildCheckout(7,6.3);
 
  // Fruit display
- rounded(87,370,115,40,8,"#9d704e");
- rounded(93,364,103,30,7,"#d4a56f");
- for(let i=0;i<8;i++){
-  let colors=["#ed6b63","#e8b94b","#78b87d"];
-  ellipse(105+(i%4)*23,365+Math.floor(i/4)*10,9,8,colors[i%3]);
+ buildFruitDisplay(-8,3.5);
+
+ // Store plants
+ buildPlant(-9,7);
+ buildPlant(9,7);
+
+ // Walls and fixtures obstacles
+ obstacles=[
+  {x:-9.4,z:-5,w:1.4,d:2.5},
+  {x:-9.4,z:-1,w:1.4,d:2.5},
+  {x:-9.4,z:3,w:1.4,d:2.5},
+  ...positions.map(p=>({x:p[0],z:p[1],w:2.3,d:1.1})),
+  {x:-7,z:6.3,w:2.4,d:1.2},
+  {x:7,z:6.3,w:2.4,d:1.2}
+ ];
+
+ // Customer shopping destinations
+ shelfTargets=positions.map((p,i)=>({x:p[0],z:p[1]+1.05,shelf:i}));
+
+ // Outside scenery
+ for(let x=-10;x<=10;x+=4){
+  addBox(x,-.1,10,.15,.15,1,mats.green,false);
  }
 
- // Checkout
- drawCheckout();
-
- // Entrance
- rounded(840,327,82,145,9,"#91a9a3");
- rounded(847,334,68,130,5,"#b9e3e5");
- rounded(880,334,3,130,2,"#ffffff");
- rounded(847,399,68,3,2,"#ffffff");
-
- // Plants
- drawPlant(240,442);
- drawPlant(760,440);
-
- // Customer paths and customers
- customers.forEach(c=>{
-  if(c.wait>0)c.wait--;
-  else{
-   c.x+=c.vx;
-   c.y+=c.vy;
-  }
-
-  if(c.x<120||c.x>870||c.y<300||c.y>540){
-   c.vx*=-1;
-   c.vy*=-1;
-  }
-
-  drawPerson(c.x,c.y,c.color);
- });
-
- // Player
- drawPerson(player.x,player.y,"#5e8fe7",true);
-
- // Interaction prompt
- let near=Math.abs(player.x-500)<100&&Math.abs(player.y-420)<100;
- if(near){
-  rounded(player.x-45,player.y-65,90,24,7,"#263449");
-  ctx.fillStyle="white";
-  ctx.font="900 11px Nunito";
-  ctx.textAlign="center";
-  ctx.fillText("E  INTERACT",player.x,player.y-49);
+ // Ceiling trim beams
+ for(let x of [-10,0,10]){
+  addBox(x,4.9,0,.12,.15,16,mats.white,false);
  }
 }
 
-function spawnCustomer(){
- if(!state.open||customers.length>=7)return;
+function makeTextSign(text,x,y,z,color){
+ const c=document.createElement("canvas");
+ c.width=512;c.height=128;
+ const g=c.getContext("2d");
+ g.fillStyle="#ffffff";
+ g.font="900 70px Nunito";
+ g.textAlign="center";
+ g.textBaseline="middle";
+ g.fillText(text,256,64);
+ const tex=new THREE.CanvasTexture(c);
+ tex.colorSpace=THREE.SRGBColorSpace;
+ const mesh=new THREE.Mesh(
+  new THREE.PlaneGeometry(5.4,.75),
+  new THREE.MeshBasicMaterial({map:tex,transparent:true})
+ );
+ mesh.position.set(x,y,z);
+ scene.add(mesh);
+}
 
+function buildShelf(x,z,index){
+ const group=new THREE.Group();
+ group.position.set(x,0,z);
+ scene.add(group);
+
+ const wood=mats.wood;
+ const light=mats.woodLight;
+
+ const base=new THREE.Mesh(new THREE.BoxGeometry(2.4,.22,1.1),wood);
+ base.position.y=.18;
+ base.castShadow=true;
+ group.add(base);
+
+ // Back panel
+ const back=new THREE.Mesh(new THREE.BoxGeometry(2.35,2.1,.12),light);
+ back.position.set(0,1.25,-.48);
+ back.castShadow=true;
+ group.add(back);
+
+ for(let level=0;level<3;level++){
+  const shelf=new THREE.Mesh(new THREE.BoxGeometry(2.4,.12,1),light);
+  shelf.position.set(0,.55+level*.62,0);
+  shelf.castShadow=true;
+  group.add(shelf);
+ }
+
+ // Side supports
+ for(let xside of [-1.13,1.13]){
+  const side=new THREE.Mesh(new THREE.BoxGeometry(.14,2.3,1.1),wood);
+  side.position.set(xside,1.15,0);
+  side.castShadow=true;
+  group.add(side);
+ }
+
+ // Products
+ const product=products[index%products.length];
+ const colors=[product.color,0xe6ae56,0x69ae88,0x668fd0,0xd68ab4];
+
+ for(let row=0;row<3;row++){
+  for(let col=0;col<7;col++){
+   const h=.24+((col+row)%3)*.045;
+   const box=new THREE.Mesh(
+    new THREE.BoxGeometry(.23,h,.3),
+    material(colors[(col+row)%colors.length])
+   );
+   box.position.set(-.91+col*.3,.7+row*.62+h/2,.05);
+   box.castShadow=true;
+   group.add(box);
+  }
+ }
+
+ // Shelf labels
+ for(let col=0;col<5;col++){
+  const label=new THREE.Mesh(
+   new THREE.BoxGeometry(.3,.09,.025),
+   material(0xffffff)
+  );
+  label.position.set(-.8+col*.4,.43,.57);
+  group.add(label);
+ }
+
+ shelfMeshes.push({group,index});
+}
+
+function buildFridge(x,z){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ scene.add(g);
+
+ const body=new THREE.Mesh(new THREE.BoxGeometry(1.5,3,2.7),mats.metal);
+ body.position.y=1.5;
+ body.castShadow=true;
+ g.add(body);
+
+ const glass=new THREE.Mesh(new THREE.BoxGeometry(1.55,2.6,2.35),mats.glass);
+ glass.position.set(.02,1.65,.03);
+ g.add(glass);
+
+ for(let y of [.8,1.6,2.4]){
+  const shelf=new THREE.Mesh(new THREE.BoxGeometry(1.35,.09,2.2),mats.white);
+  shelf.position.set(.08,y,.03);
+  g.add(shelf);
+
+  for(let i=0;i<5;i++){
+   const colors=[0x65b6dd,0xd9ae54,0x79bb8b,0xe28b80];
+   const can=new THREE.Mesh(
+    new THREE.CylinderGeometry(.13,.13,.35,12),
+    material(colors[i%4])
+   );
+   can.position.set(.1,.95+(y-.8),-.85+i*.4);
+   g.add(can);
+  }
+ }
+}
+
+function buildCheckout(x,z){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ scene.add(g);
+
+ const front=new THREE.Mesh(new THREE.BoxGeometry(2.7,1.1,1.3),mats.wood);
+ front.position.y=.55;
+ front.castShadow=true;
+ g.add(front);
+
+ const top=new THREE.Mesh(new THREE.BoxGeometry(2.9,.16,1.45),mats.woodLight);
+ top.position.y=1.15;
+ top.castShadow=true;
+ g.add(top);
+
+ const belt=new THREE.Mesh(new THREE.BoxGeometry(1.55,.09,.9),mats.dark);
+ belt.position.set(0,1.26,-.1);
+ g.add(belt);
+
+ const screen=new THREE.Mesh(new THREE.BoxGeometry(.5,.5,.12),mats.blue);
+ screen.position.set(.85,1.55,.15);
+ g.add(screen);
+
+ const display=new THREE.Mesh(new THREE.BoxGeometry(.4,.3,.02),material(0x9de5c6));
+ display.position.set(.85,1.55,.22);
+ g.add(display);
+}
+
+function buildFruitDisplay(x,z){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ scene.add(g);
+
+ const table=new THREE.Mesh(new THREE.BoxGeometry(1.5,.5,1.4),mats.wood);
+ table.position.y=.25;
+ table.castShadow=true;
+ g.add(table);
+
+ for(let i=0;i<16;i++){
+  const fruit=new THREE.Mesh(
+   new THREE.SphereGeometry(.17,12,12),
+   material([0xe65a53,0x67a95f,0xe9b94c][i%3])
+  );
+  fruit.position.set(-.55+(i%4)*.36,.7+Math.floor(i/4)*.03,-.4+Math.floor(i/4)*.25);
+  fruit.castShadow=true;
+  g.add(fruit);
+ }
+}
+
+function buildPlant(x,z){
+ addBox(x,0,z,.7,.6,.7,mats.woodLight);
+ for(let i=0;i<6;i++){
+  const leaf=new THREE.Mesh(
+   new THREE.SphereGeometry(.35,12,12),
+   mats.green
+  );
+  leaf.position.set(x+Math.sin(i)*.3,1+i%2*.15,z+Math.cos(i)*.3);
+  leaf.scale.set(.65,1.1,.65);
+  scene.add(leaf);
+ }
+}
+
+function buildDecoration(){
+ buildPlant(-8,0);
+ buildPlant(8,0);
+}
+
+/* =====================================
+   CHARACTER MODELS
+===================================== */
+
+function makePerson(color=0x5989e7,scale=1){
+ const g=new THREE.Group();
+ const shirt=material(color);
+ const skin=material(0xf0c29d);
+ const pants=material(0x34445d);
+ const hair=material(0x5b4438);
+
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.27,.48,4,8),shirt);
+ body.position.y=.92;
+ body.castShadow=true;
+ g.add(body);
+
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.24,16,12),skin);
+ head.position.y=1.52;
+ head.castShadow=true;
+ g.add(head);
+
+ const hairmesh=new THREE.Mesh(new THREE.SphereGeometry(.245,16,8,0,Math.PI*2,0,Math.PI*.6),hair);
+ hairmesh.position.y=1.59;
+ g.add(hairmesh);
+
+ const legs=[];
+ for(let x of [-.13,.13]){
+  const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.38,3,7),pants);
+  leg.position.set(x,.34,0);
+  leg.castShadow=true;
+  g.add(leg);
+  legs.push(leg);
+ }
+
+ g.scale.setScalar(scale);
+ g.userData.legs=legs;
+ g.userData.body=body;
+ return g;
+}
+
+const playerMesh=makePerson(0x5688e9,1);
+scene.add(playerMesh);
+
+const employeeMeshes=[];
+function addEmployee(){
+ const m=makePerson(0xf1a85d,.95);
+ m.position.set(1.7,0,5.3+employeeMeshes.length*.6);
+ scene.add(m);
+ employeeMeshes.push(m);
+}
+for(let i=0;i<state.employees;i++)addEmployee();
+
+/* =====================================
+   COLLISIONS AND PATHFINDING
+===================================== */
+
+function blocked(x,z,r=.35){
+ if(x < -10.1+r || x > 10.1-r || z < -7.7+r || z > 7.8-r)return true;
+
+ return obstacles.some(o=>
+  Math.abs(x-o.x)<o.w/2+r &&
+  Math.abs(z-o.z)<o.d/2+r
+ );
+}
+
+function moveEntity(entity,dx,dz,r=.35){
+ const nx=entity.x+dx;
+ const nz=entity.z+dz;
+
+ if(!blocked(nx,entity.z,r))entity.x=nx;
+ if(!blocked(entity.x,nz,r))entity.z=nz;
+}
+
+function gridKey(x,z){return x+","+z}
+function worldGrid(v){return Math.round(v*2)}
+function gridWorld(v){return v/2}
+
+function findPath(startX,startZ,endX,endZ){
+ const sx=worldGrid(startX),sz=worldGrid(startZ);
+ const ex=worldGrid(endX),ez=worldGrid(endZ);
+
+ const start={x:sx,z:sz,g:0};
+ const open=[start];
+ const costs=new Map([[gridKey(sx,sz),0]]);
+ const parents=new Map();
+ const closed=new Set();
+
+ const dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
+ let loops=0;
+
+ while(open.length&&loops++<1800){
+  open.sort((a,b)=>{
+   const fa=a.g+Math.hypot(a.x-ex,a.z-ez);
+   const fb=b.g+Math.hypot(b.x-ex,b.z-ez);
+   return fa-fb;
+  });
+
+  const current=open.shift();
+  const key=gridKey(current.x,current.z);
+
+  if(closed.has(key))continue;
+  closed.add(key);
+
+  if(Math.abs(current.x-ex)<=1&&Math.abs(current.z-ez)<=1){
+   const path=[];
+   let k=key;
+   while(parents.has(k)){
+    const [x,z]=k.split(",").map(Number);
+    path.unshift({x:gridWorld(x),z:gridWorld(z)});
+    k=parents.get(k);
+   }
+   return path;
+  }
+
+  for(const [dx,dz] of dirs){
+   const x=current.x+dx,z=current.z+dz;
+   const wx=gridWorld(x),wz=gridWorld(z);
+   if(blocked(wx,wz,.27))continue;
+   if(dx&&dz&&(blocked(gridWorld(current.x+dx),gridWorld(current.z),.27)||blocked(gridWorld(current.x),gridWorld(current.z+dz),.27)))continue;
+
+   const nk=gridKey(x,z);
+   if(closed.has(nk))continue;
+   const cost=current.g+(dx&&dz?1.414:1);
+   if(cost>=(costs.get(nk)??Infinity))continue;
+
+   costs.set(nk,cost);
+   parents.set(nk,key);
+   open.push({x,z,g:cost});
+  }
+ }
+ return [];
+}
+
+/* =====================================
+   CUSTOMER AI
+===================================== */
+
+const customerColors=[0xe58a70,0x638bce,0xd9aa51,0x9b83c5,0x62a98c,0xd879a3];
+
+let shelfTargets=[];
+
+function randomTarget(){
+ const t=shelfTargets[Math.floor(Math.random()*shelfTargets.length)];
+ return {x:t.x+(Math.random()-.5)*.5,z:t.z+.7};
+}
+
+function addCustomer(){
+ if(customers.length>=8||!state.open)return;
+
+ const x=(Math.random()-.5)*5;
+ const z=7.1;
+
+ const mesh=makePerson(customerColors[Math.floor(Math.random()*customerColors.length)],.92);
+ mesh.position.set(x,0,z);
+ scene.add(mesh);
+
+ const target=randomTarget();
  customers.push({
-  x:Math.random()*700+150,
-  y:Math.random()*100+370,
-  vx:(Math.random()-.5)*.6,
-  vy:(Math.random()-.5)*.35,
-  wait:Math.random()*50,
-  color:["#e78d73","#6f94d7","#d9a950","#8e7bc0","#65a98d"][Math.floor(Math.random()*5)]
+  mesh,x,z,
+  target,
+  path:findPath(x,z,target.x,target.z),
+  pathIndex:0,
+  state:"shopping",
+  timer:0,
+  color:customerColors[Math.floor(Math.random()*customerColors.length)]
  });
 }
 
-function movePlayer(){
- let dx=0,dy=0;
- if(keys["w"]||keys["ArrowUp"])dy--;
- if(keys["s"]||keys["ArrowDown"])dy++;
- if(keys["a"]||keys["ArrowLeft"])dx--;
- if(keys["d"]||keys["ArrowRight"])dx++;
-
- if(dx||dy){
-  const speed=(keys["Shift"]?3.7:2.2);
-  const length=Math.hypot(dx,dy);
-  player.x+=dx/length*speed;
-  player.y+=dy/length*speed;
-  player.walk++;
-  player.dir=dx;
- }
-
- player.x=clamp(player.x,65,930);
- player.y=clamp(player.y,330,550);
-}
-
-function interact(){
- let shelfNearby=products.filter(p=>state.unlocked.includes(p.id));
- if(Math.abs(player.x-500)<110&&Math.abs(player.y-420)<120){
-  notify("Checkout counter! Customers pay here.");
+function moveCustomer(c,dt){
+ if(c.state==="shopping"&&c.pathIndex>=c.path.length){
+  c.timer+=dt;
+  if(c.timer>1.5){
+   c.state="checkout";
+   c.target={x:7,z:5.1};
+   c.path=findPath(c.x,c.z,c.target.x,c.target.z);
+   c.pathIndex=0;
+  }
   return;
  }
 
- let closest=shelfNearby.reduce((best,p)=>{
-  const d=Math.abs(player.x-500)+Math.abs(player.y-300);
-  return d<best.d?{p,d}:{...best};
- },{p:shelfNearby[0],d:Infinity});
+ if(c.state==="checkout"&&c.pathIndex>=c.path.length){
+  c.timer+=dt;
+  if(c.timer>2.3){
+   completeSale(c);
+  }
+  return;
+ }
 
- if(closest.p){
-  buyStock(closest.p.id,5);
+ if(c.state==="exit"&&c.pathIndex>=c.path.length){
+  scene.remove(c.mesh);
+  customers=customers.filter(x=>x!==c);
+  return;
+ }
+
+ if(c.pathIndex<c.path.length){
+  const p=c.path[c.pathIndex];
+  const dx=p.x-c.x,dz=p.z-c.z;
+  const d=Math.hypot(dx,dz);
+
+  if(d<.12){
+   c.pathIndex++;
+  }else{
+   const speed=1.45;
+   const nx=dx/d*speed*dt;
+   const nz=dz/d*speed*dt;
+   moveEntity(c,nx,nz,.26);
+   c.mesh.position.set(c.x,0,c.z);
+   c.mesh.rotation.y=Math.atan2(dx,dz);
+
+   const walk=Math.sin(gameClock*10)*.1;
+   c.mesh.userData.legs[0].rotation.x=walk;
+   c.mesh.userData.legs[1].rotation.x=-walk;
+  }
  }
 }
 
-document.addEventListener("keydown",e=>{
- const key=e.key.length===1?e.key.toLowerCase():e.key;
- if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
- keys[key]=true;
+function completeSale(c){
+ const available=products.filter(p=>p.unlock<=state.level&&p.stock>0);
 
- if(key==="e"&&!e.repeat)interact();
-});
+ if(available.length){
+  const p=available[Math.floor(Math.random()*available.length)];
+  p.stock--;
+  state.cash+=p.price;
+  state.earned+=p.price;
+  state.totalEarned+=p.price;
+  state.sold++;
+  state.totalSold++;
+  state.customersServed++;
+  xp(7);
+  log("Customer bought "+p.name+" for $"+p.price+".");
+ }else{
+  log("A customer left because shelves were empty.");
+ }
 
-document.addEventListener("keyup",e=>{
- const key=e.key.length===1?e.key.toLowerCase():e.key;
- keys[key]=false;
-});
+ c.state="exit";
+ c.target={x:0,z:8.8};
+ c.path=findPath(c.x,c.z,0,7.3);
+ c.pathIndex=0;
+ c.timer=0;
 
-document.querySelectorAll("[data-key]").forEach(b=>{
- const k=b.dataset.key;
- b.addEventListener("pointerdown",e=>{
-  e.preventDefault();keys[k]=true;
- });
- ["pointerup","pointerleave","pointercancel"].forEach(event=>{
-  b.addEventListener(event,()=>keys[k]=false);
- });
-});
-
-$("mobileinteract").onclick=interact;
-
-function frame(){
- movePlayer();
- drawWorld();
- requestAnimationFrame(frame);
+ updateUI();
 }
 
-function gameTick(){
- state.tick++;
+/* =====================================
+   PLAYER CONTROLS
+===================================== */
 
- if(state.open){
-  const speed=Math.max(35,90-state.upgrades.marketing*10);
-  if(state.tick%speed===0){
-   spawnCustomer();
-   if(Math.random()<.85)sale();
+function playerInteract(){
+ let closest=null;
+ let dist=Infinity;
+
+ for(const t of shelfTargets){
+  const d=Math.hypot(player.x-t.x,player.z-t.z);
+  if(d<dist){dist=d;closest=t;}
+ }
+
+ if(dist<2.2){
+  const p=products[closest.shelf%products.length];
+  if(p.unlock<=state.level){
+   if(p.stock<=0)return notify("This shelf needs stock!");
+   notify(p.name+" shelf · "+p.stock+" available");
+   return;
   }
  }
 
- if(state.tick%300===0)save();
- requestAnimationFrame(gameTick);
+ const checkoutDist=Math.min(
+  Math.hypot(player.x+7,player.z-6.3),
+  Math.hypot(player.x-7,player.z-6.3)
+ );
+
+ if(checkoutDist<2.5){
+  notify("Checkout counter! Customers are served automatically.");
+  return;
+ }
+
+ notify("Walk closer to a shelf or checkout to interact.");
 }
 
+document.addEventListener("keydown",e=>{
+ const key=e.key.toLowerCase();
+ if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(key))e.preventDefault();
+ keys[key]=true;
+ if(key==="e"&&!e.repeat)playerInteract();
+});
+document.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+window.addEventListener("blur",()=>keys={});
+
+document.querySelectorAll("[data-move]").forEach(b=>{
+ const k=b.dataset.move;
+ b.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true;});
+ ["pointerup","pointerleave","pointercancel"].forEach(ev=>{
+  b.addEventListener(ev,()=>keys[k]=false);
+ });
+});
+
+function movePlayer(dt){
+ let dx=0,dz=0;
+ if(keys.w||keys.arrowup)dz-=1;
+ if(keys.s||keys.arrowdown)dz+=1;
+ if(keys.a||keys.arrowleft)dx-=1;
+ if(keys.d||keys.arrowright)dx+=1;
+
+ if(!dx&&!dz)return;
+
+ const length=Math.hypot(dx,dz);
+ const speed=keys.shift?5.3:3.2;
+ dx=dx/length*speed*dt;
+ dz=dz/length*speed*dt;
+
+ moveEntity(player,dx,dz,.35);
+
+ playerMesh.position.set(player.x,0,player.z);
+ playerMesh.rotation.y=Math.atan2(dx,dz);
+
+ const walk=Math.sin(gameClock*12)*.45;
+ playerMesh.userData.legs[0].rotation.x=walk;
+ playerMesh.userData.legs[1].rotation.x=-walk;
+}
+
+/* =====================================
+   SHELF VISUAL UPDATES
+===================================== */
+
+function refreshShelves(){
+ shelfMeshes.forEach(s=>{
+  const p=products[s.index%products.length];
+  if(!p)return;
+  const ratio=Math.min(1,p.stock/20);
+  s.group.children.forEach((child,i)=>{
+   if(i>=4&&i<25){
+    child.visible=Math.random()<ratio;
+   }
+  });
+}
+
+/* =====================================
+   STORE LOOP
+===================================== */
+
+let last=0;
+let autosave=0;
+
+function resize(){
+ const w=canvas.clientWidth;
+ const h=canvas.clientHeight;
+ if(!w||!h)return;
+ renderer.setSize(w,h,false);
+ camera.aspect=w/h;
+ camera.updateProjectionMatrix();
+}
+
+const resizeObserver=new ResizeObserver(resize);
+resizeObserver.observe(canvas);
+
+function animate(now){
+ requestAnimationFrame(animate);
+
+ const dt=Math.min((now-last)/1000,.04)||0;
+ last=now;
+ gameClock+=dt;
+
+ movePlayer(dt);
+
+ if(state.open){
+  customerTimer+=dt;
+  const spawnDelay=Math.max(4,12-state.upgrades.marketing*1.3);
+  if(customerTimer>spawnDelay){
+   customerTimer=0;
+   addCustomer();
+  }
+ }
+
+ customers.slice().forEach(c=>moveCustomer(c,dt));
+
+ // Employees help keep stock replenished.
+ if(state.employees>0&&Math.floor(gameClock)%25===0&&Math.floor(gameClock)!==autosave){
+  autosave=Math.floor(gameClock);
+  const low=products.find(p=>p.unlock<=state.level&&p.stock<5);
+  if(low&&state.cash>=low.cost*5){
+   state.cash-=low.cost*5;
+   low.stock=Math.min(low.cap,low.stock+5);
+   log("Employee restocked "+low.name+".");
+   updateUI();
+  }
+ }
+
+ // Follow the player slightly with the camera.
+ const desired=new THREE.Vector3(player.x+14,19,player.z+17);
+ camera.position.lerp(desired,Math.min(1,dt*1.4));
+ camera.lookAt(player.x,0,player.z);
+
+ renderer.render(scene,camera);
+
+ if(Math.floor(gameClock)%12===0&&Math.floor(gameClock)!==lastSave){
+  lastSave=Math.floor(gameClock);
+  save();
+ }
+}
+
+let lastSave=-1;
+
+/* =====================================
+   START GAME
+===================================== */
+
 load();
-update();
-log("Welcome to your new supermarket!");
-frame();
-gameTick();
+buildStore();
+scene.add(playerMesh);
+playerMesh.position.set(player.x,0,player.z);
+sceneReady=true;
+
+for(let i=0;i<state.employees;i++)addEmployee();
+
+updateUI();
+log("Welcome to your new 3D supermarket!");
+resize();
+requestAnimationFrame(animate);
+
 </script>
 </body>
 </html>
