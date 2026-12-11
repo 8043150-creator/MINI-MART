@@ -3,146 +3,159 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>MINI MART — Store Tycoon</title>
+<title>MINI MART — 3D First-Person Store Tycoon</title>
 <style>
 :root{--blue:#3978f6;--navy:#17243a;--muted:#718096;--line:#e8edf4;--glass:rgba(255,255,255,.94);--green:#20a779;--orange:#f39a38}
-*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#b9d1e2;color:var(--navy);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}button{font:inherit;border:0;cursor:pointer}#game{position:fixed;inset:0}canvas{display:block}
-.top{position:fixed;z-index:5;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:8px 12px;border:1px solid #fff;border-radius:17px;background:var(--glass);box-shadow:0 8px 28px #20334a20;backdrop-filter:blur(14px);white-space:nowrap}.brand{font-weight:1000;letter-spacing:.07em;color:var(--blue);padding:0 10px}.stat{padding:4px 11px;border-left:1px solid var(--line);font-size:13px;font-weight:900}.stat small{display:block;font-size:9px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}.side{position:fixed;z-index:5;top:76px;left:13px;width:184px;padding:10px;background:var(--glass);border:1px solid #fff;border-radius:18px;box-shadow:0 8px 28px #20334a20;backdrop-filter:blur(14px)}.side button{width:100%;text-align:left;padding:10px 11px;margin:2px 0;border-radius:11px;background:transparent;color:#43536a;font-weight:800;font-size:13px}.side button:hover,.side button.active{background:#eaf1ff;color:var(--blue)}.side .tip{font-size:10px;line-height:1.55;color:var(--muted);padding:10px 7px 3px}.right{position:fixed;z-index:5;right:13px;top:76px;width:218px;padding:13px;background:var(--glass);border:1px solid #fff;border-radius:18px;box-shadow:0 8px 28px #20334a20;backdrop-filter:blur(14px)}.eyebrow{font-size:9px;font-weight:1000;letter-spacing:.13em;color:#8090a6}.goal{font-size:12px;color:#43536a;margin:9px 0}.bar{height:6px;border-radius:8px;background:#e9eef5;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4385ff,#51d6a2);border-radius:8px;transition:width .25s}.statusline{font-size:11px;margin-top:10px;color:#53647b;line-height:1.5}.bottom{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:13px;display:flex;gap:7px;padding:8px;background:var(--glass);border:1px solid #fff;border-radius:15px;box-shadow:0 8px 28px #20334a20}.bottom button,.primary{background:var(--blue);color:#fff;padding:10px 13px;border-radius:10px;font-weight:900;font-size:12px}.bottom .secondary{background:#edf2f8;color:#42536a}.toast{position:fixed;z-index:20;left:50%;top:78px;transform:translate(-50%,-12px);opacity:0;pointer-events:none;background:#17243a;color:white;padding:11px 16px;border-radius:12px;font-weight:800;font-size:13px;box-shadow:0 8px 25px #17243a35;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}.modalback{display:none;position:fixed;z-index:15;inset:0;background:#0d192a88;backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:16px}.modalback.show{display:flex}.modal{width:min(600px,100%);max-height:84vh;overflow:auto;background:#fff;border-radius:21px;padding:20px;box-shadow:0 25px 80px #0d192a55}.modalhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.modal h2{margin:0;font-size:21px}.close{background:#eef2f8;border-radius:9px;padding:8px 11px;font-weight:900}.sub{font-size:12px;color:var(--muted);line-height:1.55;margin:5px 0 12px}.item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.item strong{display:block;font-size:13px}.item small{display:block;color:var(--muted);font-size:11px;margin-top:3px;line-height:1.4}.item button{background:#eaf1ff;color:#2868e8;padding:9px 11px;border-radius:9px;font-weight:900;font-size:11px;white-space:nowrap}.item button:disabled{opacity:.4;cursor:not-allowed}.pill{display:inline-block;border-radius:20px;padding:4px 8px;background:#eef4ff;color:#3978f6;font-size:10px;font-weight:900}.gridcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tile{border:1px solid var(--line);border-radius:13px;padding:12px;background:#fbfcfe}.tile strong{display:block;font-size:13px}.tile small{display:block;color:var(--muted);font-size:11px;margin:5px 0 9px;line-height:1.4}.tile button{background:#3978f6;color:white;border-radius:9px;padding:8px 10px;font-size:11px;font-weight:900}.tile button:disabled{opacity:.4}.meter{height:7px;background:#edf1f6;border-radius:8px;overflow:hidden;margin:8px 0}.meter i{display:block;height:100%;background:#24b484}.mobilepad{display:none;position:fixed;z-index:7;left:12px;bottom:12px;grid-template-columns:repeat(3,42px);gap:4px}.mobilepad button{height:39px;border-radius:10px;background:#ffffffdf;font-weight:1000;box-shadow:0 3px 12px #17223522}.mobilepad button:nth-child(1){grid-column:2}.mobilepad button:nth-child(2){grid-column:1;grid-row:2}.mobilepad button:nth-child(3){grid-column:2;grid-row:2}.mobilepad button:nth-child(4){grid-column:3;grid-row:2}.help{position:fixed;z-index:4;bottom:19px;right:17px;background:#17243ac9;color:white;padding:9px 12px;border-radius:10px;font-size:10px}.crosshair{position:fixed;z-index:3;left:50%;top:50%;width:8px;height:8px;border:1px solid white;border-radius:50%;box-shadow:0 0 4px #172235;pointer-events:none}
-@media(max-width:760px){.top{top:6px;width:calc(100% - 12px);justify-content:space-around;padding:5px;gap:0}.brand{font-size:11px;padding:0 4px}.stat{font-size:10px;padding:4px 6px}.side{top:59px;left:6px;width:136px;padding:6px}.side button{font-size:11px;padding:8px}.side .tip{display:none}.right{top:59px;right:6px;width:142px;padding:8px}.goal{font-size:10px;margin:7px 0}.bottom{left:auto;right:7px;transform:none;bottom:7px;gap:3px;padding:5px}.bottom button{font-size:10px;padding:8px}.help{display:none}.mobilepad{display:grid}.gridcards{grid-template-columns:1fr}}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#b9d1e2;color:var(--navy);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;user-select:none}
+button{font:inherit;border:0;cursor:pointer}
+#game{position:fixed;inset:0}
+canvas{display:block}
+
+.top{position:fixed;z-index:5;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:8px 12px;border:1px solid #fff;border-radius:17px;background:var(--glass);box-shadow:0 8px 28px #20334a20;backdrop-filter:blur(14px);white-space:nowrap}
+.brand{font-weight:1000;letter-spacing:.07em;color:var(--blue);padding:0 10px;text-decoration:none}
+.stat{padding:4px 11px;border-left:1px solid var(--line);font-size:13px;font-weight:900}
+.stat small{display:block;font-size:9px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+
+.side{position:fixed;z-index:5;top:76px;left:13px;width:190px;padding:10px;background:var(--glass);border:1px solid #fff;border-radius:18px;box-shadow:0 8px 28px #20334a20;backdrop-filter:blur(14px)}
+.side button{width:100%;text-align:left;padding:10px 11px;margin:2px 0;border-radius:11px;background:transparent;color:#43536a;font-weight:800;font-size:13px;transition:.15s}
+.side button:hover,.side button.active{background:#eaf1ff;color:var(--blue)}
+.side .tip{font-size:10px;line-height:1.55;color:var(--muted);padding:10px 7px 3px}
+
+.right{position:fixed;z-index:5;right:13px;top:76px;width:222px;padding:13px;background:var(--glass);border:1px solid #fff;border-radius:18px;box-shadow:0 8px 28px #20334a20;backdrop-filter:blur(14px)}
+.eyebrow{font-size:9px;font-weight:1000;letter-spacing:.13em;color:#8090a6}
+.goal{font-size:12px;color:#43536a;margin:9px 0}
+.bar{height:6px;border-radius:8px;background:#e9eef5;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4385ff,#51d6a2);border-radius:8px;transition:width .25s}
+.statusline{font-size:11px;margin-top:10px;color:#53647b;line-height:1.5}
+
+.bottom{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:13px;display:flex;gap:7px;padding:8px;background:var(--glass);border:1px solid #fff;border-radius:15px;box-shadow:0 8px 28px #20334a20}
+.bottom button,.primary{background:var(--blue);color:#fff;padding:10px 13px;border-radius:10px;font-weight:900;font-size:12px}
+.bottom .secondary{background:#edf2f8;color:#42536a}
+
+.toast{position:fixed;z-index:20;left:50%;top:78px;transform:translate(-50%,-12px);opacity:0;pointer-events:none;background:#17243a;color:white;padding:11px 16px;border-radius:12px;font-weight:800;font-size:13px;box-shadow:0 8px 25px #17243a35;transition:.25s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.modalback{display:none;position:fixed;z-index:15;inset:0;background:#0d192a88;backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:16px}
+.modalback.show{display:flex}
+.modal{width:min(600px,100%);max-height:84vh;overflow:auto;background:#fff;border-radius:21px;padding:20px;box-shadow:0 25px 80px #0d192a55}
+.modalhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.modal h2{margin:0;font-size:21px}
+.close{background:#eef2f8;border-radius:9px;padding:8px 11px;font-weight:900}
+.sub{font-size:12px;color:var(--muted);line-height:1.55;margin:5px 0 12px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.item strong{display:block;font-size:13px}
+.item small{display:block;color:var(--muted);font-size:11px;margin-top:3px;line-height:1.4}
+.item button{background:#eaf1ff;color:#2868e8;padding:9px 11px;border-radius:9px;font-weight:900;font-size:11px;white-space:nowrap}
+.item button:disabled{opacity:.4;cursor:not-allowed}
+.pill{display:inline-block;border-radius:20px;padding:4px 8px;background:#eef4ff;color:#3978f6;font-size:10px;font-weight:900}
+.gridcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+.tile{border:1px solid var(--line);border-radius:13px;padding:12px;background:#fbfcfe}
+.tile strong{display:block;font-size:13px}
+.tile small{display:block;color:var(--muted);font-size:11px;margin:5px 0 9px;line-height:1.4}
+
+.crosshair{position:fixed;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:10px;height:10px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 6px #17243a99;pointer-events:none;transition:transform .1s,border-color .1s}
+.crosshair.active{transform:translate(-50%,-50%) scale(1.45);border-color:#51d6a2;background:rgba(81,214,162,.35)}
+.prompt{position:fixed;z-index:4;left:50%;top:calc(50% + 22px);transform:translateX(-50%);background:#17243ad9;color:#fff;padding:6px 12px;border-radius:9px;font-size:12px;font-weight:800;pointer-events:none;opacity:0;transition:.15s;white-space:nowrap}
+.prompt.show{opacity:1}
+.handhud{position:fixed;z-index:4;bottom:72px;left:50%;transform:translateX(-50%);background:#17243ae6;color:#fff;padding:7px 14px;border-radius:12px;font-size:12px;font-weight:800;display:none;align-items:center;gap:8px;box-shadow:0 6px 20px #17243a33}
+.handhud.show{display:flex}
+
+.mobilepad{display:none;position:fixed;z-index:7;left:12px;bottom:12px;grid-template-columns:repeat(3,42px);gap:4px}
+.mobilepad button{height:39px;border-radius:10px;background:#ffffffdf;font-weight:1000;box-shadow:0 3px 12px #17223522}
+.mobilepad button:nth-child(1){grid-column:2}
+.mobilepad button:nth-child(2){grid-column:1;grid-row:2}
+.mobilepad button:nth-child(3){grid-column:2;grid-row:2}
+.mobilepad button:nth-child(4){grid-column:3;grid-row:2}
+.help{position:fixed;z-index:4;bottom:19px;right:17px;background:#17243ac9;color:white;padding:9px 12px;border-radius:10px;font-size:10px}
+
+@media(max-width:760px){
+  .top{top:6px;width:calc(100% - 12px);justify-content:space-around;padding:5px;gap:0}
+  .brand{font-size:11px;padding:0 4px}
+  .stat{font-size:10px;padding:4px 6px}
+  .side{top:59px;left:6px;width:136px;padding:6px}
+  .side button{font-size:11px;padding:8px}
+  .side .tip{display:none}
+  .right{top:59px;right:6px;width:142px;padding:8px}
+  .goal{font-size:10px;margin:7px 0}
+  .bottom{left:auto;right:7px;transform:none;bottom:7px;gap:3px;padding:5px}
+  .bottom button{font-size:10px;padding:8px}
+  .help{display:none}
+  .mobilepad{display:grid}
+  .gridcards{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
 <div id="game"></div>
-<div class="top"><div class="brand">✦ MINI MART</div><div class="stat"><small>Cash</small><span id="cash">$850</span></div><div class="stat"><small>Store</small><span id="tier">Small</span></div><div class="stat"><small>Day</small><span id="day">1</span></div><div class="stat"><small>Customers</small><span id="customers">0</span></div></div>
+
+<div class="top">
+  <a href="index.html" class="brand" title="Back to Home">✦ MINI MART</a>
+  <div class="stat"><small>Cash</small><span id="cash">$850</span></div>
+  <div class="stat"><small>Store</small><span id="tier">Small</span></div>
+  <div class="stat"><small>Day</small><span id="day">1</span></div>
+  <div class="stat"><small>Customers</small><span id="customers">0</span></div>
+</div>
+
 <nav class="side">
-<button class="active" data-panel="overview">🏪 Store overview</button>
-<button data-panel="orders">🚚 Order supplies</button>
-<button data-panel="inventory">📦 Inventory</button>
-<button data-panel="employees">👥 Employees</button>
-<button data-panel="expansion">🏬 Store expansion</button>
-<button data-panel="cleaning">🧹 Cleaning & trash</button>
-<button data-panel="finances">📈 Finances</button>
-<div class="tip">WASD / arrows: move<br>Mouse: look around · Shift: run<br>E: interact · Click game to capture mouse</div>
+  <button class="active" data-panel="overview">🏪 Store overview</button>
+  <button data-panel="orders">🚚 Order supplies</button>
+  <button data-panel="inventory">📦 Inventory</button>
+  <button data-panel="employees">👥 Employees</button>
+  <button data-panel="expansion">🏬 Store expansion</button>
+  <button data-panel="cleaning">🧹 Cleaning & trash</button>
+  <button data-panel="finances">📈 Finances</button>
+  <div class="tip">WASD / arrows: move<br>Mouse: look around · Shift: run<br>E: interact · Click floor for 1st-person look</div>
 </nav>
-<aside class="right"><div class="eyebrow">STORE MANAGER DASHBOARD</div><div class="goal">📦 Delivery <b id="deliveryStatus">No order</b><div class="bar"><i id="deliveryBar"></i></div></div><div class="goal">🛒 Daily sales <b id="salesCount">0</b><div class="bar"><i id="salesBar"></i></div></div><div class="goal">🧹 Store cleanliness <b id="cleanliness">100%</b><div class="bar"><i id="cleanBar"></i></div></div><div class="statusline" id="storeStatus">🟢 Store is open<br>Supplier dock is at the back of the store.</div></aside>
-<div class="bottom"><button id="orderBtn">🚚 Order stock</button><button class="secondary" id="trashBtn">🧹 Clean</button><button class="secondary" id="storeBtn">⏸ Close store</button><button class="secondary" id="dayBtn">🌙 End day</button></div>
-<div class="mobilepad"><button data-move="forward">▲</button><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div><div class="crosshair"></div><div class="help">WASD move · E interact · Mouse look</div>
+
+<aside class="right">
+  <div class="eyebrow">STORE MANAGER DASHBOARD</div>
+  <div class="goal">📦 Delivery <b id="deliveryStatus">No order</b><div class="bar"><i id="deliveryBar"></i></div></div>
+  <div class="goal">🛒 Daily sales <b id="salesCount">0</b><div class="bar"><i id="salesBar"></i></div></div>
+  <div class="goal">🧹 Store cleanliness <b id="cleanliness">100%</b><div class="bar"><i id="cleanBar"></i></div></div>
+  <div class="statusline" id="storeStatus">🟢 Store is open<br>Supplier dock is at the back of the store.</div>
+</aside>
+
+<div class="bottom">
+  <button id="orderBtn">🚚 Order stock</button>
+  <button class="secondary" id="trashBtn">🧹 Clean</button>
+  <button class="secondary" id="storeBtn">⏸ Close store</button>
+  <button class="secondary" id="dayBtn">🌙 End day</button>
+</div>
+
+<div class="handhud" id="handHud">📦 Carrying: <span id="handLabel">Nothing</span> (Press Q to drop)</div>
+<div class="mobilepad">
+  <button data-move="forward">▲</button>
+  <button data-move="left">◀</button>
+  <button data-move="back">▼</button>
+  <button data-move="right">▶</button>
+</div>
+
+<div class="crosshair" id="crosshair"></div>
+<div class="prompt" id="prompt">Press E to interact</div>
+<div class="help">Click floor for 1st-Person Look · WASD move · E interact</div>
 <div class="toast" id="toast"></div>
-<div class="modalback" id="modalback"><div class="modal"><div class="modalhead"><h2 id="modalTitle">Store</h2><button class="close" id="closeModal">✕</button></div><div id="modalBody"></div></div></div>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-const $=id=>document.getElementById(id);
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xb8d5e8);scene.fog=new THREE.Fog(0xb8d5e8,32,75);
-const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,150);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;$('game').appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xeaf6ff,0x78818d,2.1));const sun=new THREE.DirectionalLight(0xfff0d6,2.7);sun.position.set(-10,18,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
-const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const M={floor:mat(0xdde3e8),tileA:mat(0xf1f3f5),tileB:mat(0xe5e9ed),wall:mat(0xf6f8fb),blue:mat(0x3278e8),navy:mat(0x24354b),wood:mat(0xb98150),metal:mat(0x8292a5,.35,.65),white:mat(0xffffff),green:mat(0x39a979),red:mat(0xe45c58),yellow:mat(0xf3c24f),glass:mat(0x9ed4e9,.2,.1),black:mat(0x202a38)};
-function box(parent,x,y,z,w,h,d,material,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;parent.add(o);return o}
-function cylinder(parent,x,y,z,r1,r2,h,material,seg=16){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),material);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
-function textPlane(parent,label,x,y,z,w,h,bg='#3478e8',fg='#fff',size=48){const c=document.createElement('canvas');c.width=512;c.height=128;const q=c.getContext('2d');q.fillStyle=bg;q.fillRect(0,0,512,128);q.fillStyle=fg;q.font=`900 ${size}px Arial`;q.textAlign='center';q.textBaseline='middle';q.fillText(label,256,66);const t=new THREE.CanvasTexture(c);const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true}));mesh.position.set(x,y,z);parent.add(mesh);return mesh}
-const world=new THREE.Group();scene.add(world);let fixtures=[],shelfGroups=[],trashMeshes=[],customerUnits=[],delivery=null,truck=null,player,playerBody,worldW=18,worldD=16;
-function clearWorld(){world.clear();fixtures=[];shelfGroups=[];trashMeshes=[];customerUnits=[];delivery=null;truck=null}
-const productDefs=[
-{id:'apple',name:'Apples',emoji:'🍎',cost:18,price:4,stock:8,capacity:36,color:0xd94b45},
-{id:'milk',name:'Milk',emoji:'🥛',cost:26,price:6,stock:7,capacity:30,color:0xe8f3fa},
-{id:'bread',name:'Bread',emoji:'🍞',cost:16,price:4,stock:10,capacity:36,color:0xc58a4e},
-{id:'soda',name:'Soda',emoji:'🥤',cost:22,price:5,stock:8,capacity:36,color:0x4a9be8},
-{id:'cereal',name:'Cereal',emoji:'🥣',cost:30,price:7,stock:5,capacity:24,color:0xe7bd49},
-{id:'chips',name:'Chips',emoji:'🍟',cost:20,price:5,stock:0,capacity:30,color:0xe7a13e},
-{id:'juice',name:'Juice',emoji:'🧃',cost:24,price:6,stock:0,capacity:30,color:0xe58a37},
-{id:'chocolate',name:'Chocolate',emoji:'🍫',cost:28,price:7,stock:0,capacity:24,color:0x754b3d},
-{id:'toilet',name:'Paper goods',emoji:'🧻',cost:32,price:8,stock:0,capacity:24,color:0xf3f4f4},
-{id:'coffee',name:'Coffee',emoji:'☕',cost:36,price:9,stock:0,capacity:24,color:0x694638}
-];
-let state={cash:850,day:1,tier:0,open:true,sales:0,totalSales:0,revenue:0,expenses:0,employees:[],order:null,delivered:0,trash:0,cleanliness:100,level:1,products:{},upgrades:{marketing:0,checkout:0,warehouse:0},lastDaySales:0};
-for(const p of productDefs)state.products[p.id]={stock:Math.max(0,p.stock-3),display:p.stock>0?3:0,capacity:p.capacity,unlocked:p.stock>0};
-const tiers=[
-{name:'Small Store',short:'Small',cost:0,w:18,d:16,need:0,capacity:1},
-{name:'Medium Store',short:'Medium',cost:1800,w:24,d:20,need:80,capacity:2},
-{name:'Big Store',short:'Big',cost:5200,w:30,d:24,need:220,capacity:3},
-{name:'Huge Store',short:'Huge',cost:14000,w:38,d:30,need:500,capacity:4},
-{name:'Commercial Market',short:'Commercial',cost:38000,w:48,d:36,need:1000,capacity:6}
-];
-try{const save=JSON.parse(localStorage.getItem('minimart-tycoon-v3'));if(save){state={...state,...save,products:{...state.products,...save.products},upgrades:{...state.upgrades,...save.upgrades}};for(const p of productDefs)state.products[p.id]={...({stock:0,display:0,capacity:p.capacity,unlocked:false}),...state.products[p.id]}}}catch(e){}
-for(let i=0;i<productDefs.length;i++){if(i<=4+state.tier*2)state.products[productDefs[i].id].unlocked=true}
-worldW=tiers[state.tier].w;worldD=tiers[state.tier].d;
-const skin=mat(0xe5b994),pants=mat(0x334765),shirt=mat(0x397de8),hair=mat(0x45352c);
-function buildStore(){
-clearWorld();worldW=tiers[state.tier].w;worldD=tiers[state.tier].d;
-const W=worldW,D=worldD;
-box(world,0,-.24,0,W,.45,D,M.floor);
-for(let x=-W/2+1;x<W/2;x+=2)for(let z=-D/2+1;z<D/2;z+=2)box(world,x,.001,z,1.96,.012,1.96,((Math.round(x+z)/2)%2===0)?M.tileA:M.tileB,false);
-box(world,0,2.55,-D/2,W,5,.35,M.wall);box(world,-W/2,2.55,0,.35,5,D,M.wall);box(world,W/2,2.55,0,.35,5,D,M.wall);box(world,0,5.05,0,W,.22,D,mat(0xfafcff));
-for(let x=-W/2+3;x<W/2-2;x+=5){box(world,x,2.2,D/2-.04,4,3.6,.12,M.glass);box(world,x,2.2,D/2-.13,.1,3.7,.18,M.white)}
-box(world,0,4.15,D/2-.3,Math.min(9,W*.5),.7,.4,M.blue);textPlane(world,'MINI MART',0,4.15,D/2-.52,Math.min(8.6,W*.48),.58);
-for(let x=-W/2+3;x<W/2-2;x+=Math.max(4,W/5))for(let z=-D/2+3;z<D/2-2;z+=Math.max(5,D/4)){box(world,x,4.92,z,2.4,.07,.38,M.white);const light=new THREE.PointLight(0xfff2d9,1.2,11);light.position.set(x,4.5,z);world.add(light)}
-// rear delivery bay
-box(world,0,1.65,-D/2+.17,4,3.1,.12,mat(0x65778a));box(world,0,1.65,-D/2+.08,3.3,2.6,.08,mat(0x35485d));textPlane(world,'DELIVERIES',0,3.25,-D/2+.04,3,.38,'#24354b','#fff',40);
-box(world,0,.08,-D/2+2,5,.16,3,mat(0xb8c4ce));textPlane(world,'UNLOAD HERE',0,.5,-D/2+2,3,.38,'#f0a33a','#fff',35);
-// entrance awning and checkout
-box(world,0,.12,D/2-1.5,5,.16,2.3,M.blue);box(world,0,1.4,D/2-1.8,3.2,2.7,.12,M.glass);
-const checkoutZ=D/2-4;
-box(world,W*.27,.55,checkoutZ,3.2,1.1,1.2,M.wood);box(world,W*.27,1.12,checkoutZ-.1,1.1,.12,.7,M.black);box(world,W*.27,1.22,checkoutZ-.1,.55,.08,.4,M.green);
-fixtures.push({x:W*.27,z:checkoutZ,w:3.3,d:1.3});
-const count=tiers[state.tier].capacity+1;
-for(let i=0;i<count;i++){const x=-W*.3+(i%2)*Math.min(5,W*.28),z=-D*.18+Math.floor(i/2)*4;makeShelf(x,z,i)}
-// produce tables
-for(let i=0;i<Math.min(3,1+state.tier);i++){const x=-W*.34+i*3.2,z=D*.28;box(world,x,.55,z,2.4,1.1,1.6,M.wood);for(let n=0;n<9;n++){const fruit=cylinder(world,x-0.85+(n%3)*.8,1.2,z-.45+Math.floor(n/3)*.42,.16,.16,.22,mat([0xd94b45,0xe7b94d,0x63ad63][n%3]),12);fruit.rotation.z=.2}}
-for(let i=0;i<Math.min(2,1+state.tier);i++){const x=W*.42,z=-D*.15+i*4;box(world,x,1.25,z,1.7,2.5,1.1,mat(0x8bb9ca,.25));box(world,x,1.3,z+.58,1.6,2.25,.08,M.metal);for(let r=0;r<3;r++)for(let c=0;c<3;c++)box(world,x-.52+c*.52,.55+r*.65,z+.65,.32,.45,.16,mat([0xe9f2fa,0x74b9e7,0x8dc7a2][(r+c)%3]))}
-for(let x=-W/2+1;x<=W/2-1;x+=2){box(world,x,.6,-D/2+.45,.12,1.2,.12,M.metal)}
-// delivery pallets, bins, plants
-for(let x of [-W/2+2,W/2-2]){box(world,x,.42,D/2-2,1.1,.8,.9,M.wood);cylinder(world,x,.95,D/2-2,.45,.45,.25,M.green)}
-const binX=-W/2+2.1,binZ=D/2-3.7;const bin=box(world,binX,.55,binZ,1,.95,.9,mat(0x268c68));textPlane(world,'TRASH',binX,.9,binZ+.47,.8,.2,'#17684d','#fff',30);
-fixtures.push({x:binX,z:binZ,w:1.1,d:1});
-player=new THREE.Group();const body=cylinder(player,0,.95,0,.28,.32,.85,shirt);const head=new THREE.Mesh(new THREE.SphereGeometry(.23,16,12),skin);head.position.y=1.65;player.add(head);const haircap=new THREE.Mesh(new THREE.SphereGeometry(.235,16,10,0,Math.PI*2,0,Math.PI/2),hair);haircap.position.y=1.72;player.add(haircap);box(player,-.14,.42,0,.17,.55,.2,pants);box(player,.14,.42,0,.17,.55,.2,pants);world.add(player);player.position.set(0,0,D/2-6);
-}
-function makeShelf(x,z,index){
-const g=new THREE.Group();g.position.set(x,0,z);world.add(g);box(g,0,.2,0,3.2,.3,1.15,M.wood);for(let side of [-.5,.5]){box(g,-1.48,1.15,side,.12,2.3,.12,M.metal);box(g,1.48,1.15,side,.12,2.3,.12,M.metal)}
-for(let level=0;level<3;level++){const y=.65+level*.72;box(g,0,y,0,3,.1,1.12,M.wood);for(let j=0;j<6;j++){const p=productDefs[(index*3+level+j)%productDefs.length];const item=box(g,-1.22+j*.48,y+.22,.05,.31,.42,.42,mat(p.color));item.userData.product=p.id;item.userData.shelf=index;}}
-shelfGroups.push({group:g,index,x,z});fixtures.push({x,z,w:3.5,d:1.4});
-}
-function save(){localStorage.setItem('minimart-tycoon-v3',JSON.stringify(state))}
-function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),2400)}
-function fmt(n){return '$'+Math.floor(n).toLocaleString()}
-function updateUI(){const tier=tiers[state.tier];$('cash').textContent=fmt(state.cash);$('tier').textContent=tier.short;$('day').textContent=state.day;$('customers').textContent=customerUnits.length;$('salesCount').textContent=state.sales;$('salesBar').style.width=Math.min(100,state.sales/20*100)+'%';$('cleanliness').textContent=Math.round(state.cleanliness)+'%';$('cleanBar').style.width=state.cleanliness+'%';$('deliveryStatus').textContent=state.order?(state.order.status==='transit'?'On the way':state.order.status==='arrived'?'Arrived — unload':'Unloaded'):'No order';$('deliveryBar').style.width=state.order?(state.order.status==='transit'?'55%':state.order.status==='arrived'?'100%':'0%'):'0%';$('storeStatus').innerHTML=(state.open?'🟢 Store is open':'🔴 Store is closed')+'<br>📦 '+Object.values(state.products).reduce((a,p)=>a+p.stock+p.display,0)+' items in stock<br>🧹 '+state.trash+' trash piles on floor';$('storeBtn').textContent=state.open?'⏸ Close store':'▶ Open store';save()}
-function modal(title,body){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modalback').classList.add('show')}
-function closeModal(){$('modalback').classList.remove('show')}
-$('closeModal').onclick=closeModal;$('modalback').addEventListener('click',e=>{if(e.target===$('modalback'))closeModal()});
-function overview(){const p=Object.values(state.products).reduce((a,v)=>a+v.stock,0);modal('🏪 Store overview',`<p class="sub">Welcome back, manager. Your store is a ${tiers[state.tier].name.toLowerCase()}. Keep shelves stocked, keep the floor clean, and grow your business.</p><div class="gridcards"><div class="tile"><strong>${fmt(state.cash)}</strong><small>Available cash</small></div><div class="tile"><strong>${p}</strong><small>Products in stock</small></div><div class="tile"><strong>${state.employees.length}</strong><small>Employees hired</small></div><div class="tile"><strong>${Math.round(state.cleanliness)}%</strong><small>Cleanliness rating</small></div></div><p class="sub">Tip: place a supplier order, wait for the delivery truck at the back dock, then walk over and press E to unload your boxes. After that, restock your shelves.</p>`)}
-function orders(){const rows=productDefs.map(p=>{const v=state.products[p.id];return `<div class="item"><div><strong>${p.emoji} ${p.name} ${v.unlocked?'':'<span class="pill">Locked</span>'}</strong><small>Backroom: ${v.stock} · Shelves: ${v.display} · Cost per case: ${fmt(p.cost*5)} · 5 units per case</small></div><button data-order="${p.id}" ${!v.unlocked||(state.order&&state.order.status!=='unloaded')?'disabled':''}>Order case</button></div>`}).join('');modal('🚚 Supplier orders',`<p class="sub">Choose the products you want delivered. Suppliers bring orders to the loading dock at the back of your store. Each case contains 5 units. You must unload the delivery yourself before the stock becomes available.</p><div class="item"><div><strong>Delivery status</strong><small>${state.order?state.order.status==='transit'?'Truck is driving to your loading dock':state.order.status==='arrived'?'Truck arrived. Go to the back dock and press E.':'Delivery unloaded':'No active delivery'}</small></div><span class="pill">${state.order&&state.order.status!=='unloaded'?'1 active order':'Ready'}</span></div>${rows}<p class="sub">A delivery costs a $35 service fee plus the product case costs. You can only have one active delivery at a time.</p>`);document.querySelectorAll('[data-order]').forEach(b=>b.onclick=()=>placeOrder(b.dataset.order))}
-function placeOrder(id){if(state.order&&state.order.status!=='unloaded'){toast('You already have a delivery on the way');return}const p=productDefs.find(x=>x.id===id),v=state.products[id],qty=Math.min(5,v.capacity-v.stock);if(qty<=0){toast('That product is already fully stocked');return}const cost=p.cost*qty+35;if(state.cash<cost){toast('Not enough money for this order');return}state.cash-=cost;state.expenses+=cost;state.order={id,qty,cost,status:'transit',timer:12};toast(`${p.name} order placed! Delivery truck is on its way.`);closeModal();updateUI()}
-function inventory(){const rows=productDefs.map(p=>{const v=state.products[p.id];return `<div class="item"><div><strong>${p.emoji} ${p.name}</strong><small>Backroom: ${v.stock} · On shelves: ${v.display}/${v.capacity} · Sell ${fmt(p.price)} each · ${v.unlocked?'Available':'Unlock by growing your store'}</small></div><button data-shelf="${p.id}" ${!v.unlocked||v.stock<=0||v.display>=v.capacity?'disabled':''}>Restock shelf</button></div>`}).join('');modal('📦 Inventory & shelves',`<p class="sub">Your backroom stock is ready to be placed on the shelves. Restocking uses 1 unit from inventory. Customers can only buy products that are on display.</p>${rows}`);document.querySelectorAll('[data-shelf]').forEach(b=>b.onclick=()=>{const p=productDefs.find(x=>x.id===b.dataset.shelf),v=state.products[p.id];if(v.stock>0&&v.display<v.capacity){const qty=Math.min(5,v.stock,v.capacity-v.display);v.stock-=qty;v.display+=qty;toast(`${qty} ${p.name} placed on the shelves`);inventory();updateUI()}})}
-function employees(){const roles=[{id:'cashier',name:'Cashier',emoji:'🧑‍💼',cost:450,wage:45,desc:'Speeds up checkout and serves customers.'},{id:'stock',name:'Stock clerk',emoji:'📦',cost:550,wage:55,desc:'Automatically moves inventory onto empty shelves.'},{id:'cleaner',name:'Cleaner',emoji:'🧹',cost:400,wage:40,desc:'Keeps the store clean and picks up trash.'},{id:'security',name:'Security guard',emoji:'🛡️',cost:650,wage:60,desc:'Improves customer confidence and store rating.'}];const list=roles.map(r=>`<div class="item"><div><strong>${r.emoji} ${r.name}</strong><small>${r.desc}<br>Hire ${fmt(r.cost)} · Daily wage ${fmt(r.wage)} · Hired: ${state.employees.filter(e=>e.role===r.id).length}</small></div><button data-hire="${r.id}">Hire</button></div>`).join('');const hired=state.employees.map((e,i)=>{const r=roles.find(x=>x.id===e.role);return `<div class="item"><div><strong>${r.emoji} ${r.name} #${i+1}</strong><small>Daily wage: ${fmt(r.wage)}</small></div><button data-fire="${i}">Fire</button></div>`}).join('');modal('👥 Employees',`<p class="sub">Hire a team to help run the store. Wages are paid at the end of each day. Employees work automatically while the store is open.</p><h3>Hire staff</h3>${list}<h3>Your team (${state.employees.length})</h3>${hired||'<p class="sub">You have not hired anyone yet.</p>'}`);document.querySelectorAll('[data-hire]').forEach(b=>b.onclick=()=>{const r=roles.find(x=>x.id===b.dataset.hire);if(state.cash<r.cost){toast('Not enough money');return}state.cash-=r.cost;state.employees.push({role:r.id});toast(`${r.name} hired!`);employees();updateUI()});document.querySelectorAll('[data-fire]').forEach(b=>b.onclick=()=>{state.employees.splice(+b.dataset.fire,1);toast('Employee let go');employees();updateUI()})}
-function expansion(){const cards=tiers.map((t,i)=>{const owned=i===state.tier,locked=i>state.tier,can=state.cash>=t.cost&&state.totalSales>=t.need;return `<div class="tile"><span class="pill">${owned?'CURRENT STORE':locked?'NEXT EXPANSION':'UNLOCKED'}</span><strong style="margin-top:7px">${['🏪','🏬','🏢','🏙️','🏭'][i]} ${t.name}</strong><small>Floor size: ${t.w} × ${t.d}<br>More shelves, more space, more customers.<br>Requirement: ${t.need} lifetime sales</small><button data-tier="${i}" ${owned||locked||!can?'disabled':''}>${owned?'Owned':fmt(t.cost)+' · Expand'}</button></div>`}).join('');modal('🏬 Expand your business',`<p class="sub">Grow from a small corner shop into a huge commercial supermarket. Expanding rebuilds your store with a larger floor plan, more shelves, and room for more customers. Your cash, stock, team, and progress are saved.</p><div class="gridcards">${cards}</div>`);document.querySelectorAll('[data-tier]').forEach(b=>b.onclick=()=>{const i=+b.dataset.tier,t=tiers[i];if(i!==state.tier&&state.cash>=t.cost&&state.totalSales>=t.need){state.cash-=t.cost;state.tier=i;for(let n=0;n<productDefs.length;n++)if(n<=4+i*2)state.products[productDefs[n].id].unlocked=true;toast(`Welcome to your ${t.name}!`);buildStore();expansion();updateUI()}})}
-function cleaning(){modal('🧹 Cleaning & trash',`<p class="sub">Customers drop trash while shopping. A messy store lowers your cleanliness rating and makes fewer customers want to visit. Walk up to trash and press E, or hire a cleaner to handle it automatically.</p><div class="gridcards"><div class="tile"><strong>${state.trash} trash piles</strong><small>Trash on the store floor</small><button id="cleanAll">Clean store · $${state.trash*3}</button></div><div class="tile"><strong>${Math.round(state.cleanliness)}% clean</strong><small>Current cleanliness rating</small><button id="binClean">Pick up nearby trash</button></div></div><p class="sub">A cleaner employee gradually removes trash while the store is open.</p>`);$('cleanAll').onclick=()=>{const cost=state.trash*3;if(state.cash<cost){toast('Not enough cash');return}state.cash-=cost;state.trash=0;state.cleanliness=100;trashMeshes.forEach(m=>world.remove(m));trashMeshes=[];toast('The store is spotless!');cleaning();updateUI()};$('binClean').onclick=()=>cleanNearby()}
-function finances(){const wages=state.employees.reduce((a,e)=>a+({cashier:45,stock:55,cleaner:40,security:60}[e.role]||0),0);modal('📈 Business finances',`<div class="gridcards"><div class="tile"><strong>${fmt(state.cash)}</strong><small>Current cash</small></div><div class="tile"><strong>${fmt(state.revenue)}</strong><small>Lifetime revenue</small></div><div class="tile"><strong>${fmt(state.expenses)}</strong><small>Lifetime expenses</small></div><div class="tile"><strong>${state.totalSales}</strong><small>Lifetime sales</small></div></div><div class="item"><div><strong>Daily payroll</strong><small>Paid when you end the day</small></div><b>${fmt(wages)}</b></div><div class="item"><div><strong>Store tier</strong><small>${tiers[state.tier].name}</small></div><b>${state.tier+1}/5</b></div><div class="item"><div><strong>Average cleanliness</strong><small>Current store rating</small></div><b>${Math.round(state.cleanliness)}%</b></div>`)}
-const panels={overview,orders,inventory,employees,expansion,cleaning,finances};document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-panel]').forEach(x=>x.classList.remove('active'));b.classList.add('active');panels[b.dataset.panel]()});
-$('orderBtn').onclick=orders;$('trashBtn').onclick=cleaning;$('storeBtn').onclick=()=>{state.open=!state.open;toast(state.open?'Store is open':'Store is closed');updateUI()};$('dayBtn').onclick=endDay;
-function endDay(){const wages=state.employees.reduce((a,e)=>a+({cashier:45,stock:55,cleaner:40,security:60}[e.role]||0),0);if(state.cash<wages){toast(`Warning: payroll is ${fmt(wages)}. Your cash is low.`)}state.cash=Math.max(0,state.cash-wages);state.expenses+=wages;state.day++;state.sales=0;state.open=true;state.cleanliness=Math.max(25,state.cleanliness-state.trash*.5);state.trash=Math.max(0,state.trash);toast(`Day ${state.day} started. Payroll paid: ${fmt(wages)}.`);updateUI()}
-function cleanNearby(){const near=trashMeshes.filter(m=>m.position.distanceTo(player.position)<3);if(!near.length){toast('No trash nearby. Walk closer to a trash pile.');return}near.forEach(m=>{world.remove(m);trashMeshes.splice(trashMeshes.indexOf(m),1);state.trash=Math.max(0,state.trash-1)});state.cleanliness=Math.min(100,state.cleanliness+near.length*8);toast(`Picked up ${near.length} trash pile(s)`);updateUI()}
-function spawnTrash(pos){if(state.trash>=18)return;const g=new THREE.Group();const paper=box(g,0,.04,0,.25,.06,.18,mat(0xf5f3e9));paper.rotation.y=Math.random()*3;g.position.set(pos.x,.02,pos.z);world.add(g);trashMeshes.push(g);state.trash++;state.cleanliness=Math.max(15,state.cleanliness-2.5)}
-function createPerson(color){const g=new THREE.Group();cylinder(g,0,.88,0,.24,.27,.72,mat(color));const h=new THREE.Mesh(new THREE.SphereGeometry(.19,14,12),skin);h.position.y=1.48;g.add(h);const leg1=box(g,-.12,.32,0,.13,.5,.15,pants),leg2=box(g,.12,.32,0,.13,.5,.15,pants);g.userData.legs=[leg1,leg2];return g}
-const customerColors=[0xd56c55,0x4c91d6,0x62a57a,0x9876c9,0xd0a13c,0xd78fb3];
-function spawnCustomer(){if(!state.open||customerUnits.length>=Math.min(8+state.tier*3,18))return;const mesh=createPerson(customerColors[Math.floor(Math.random()*customerColors.length)]);mesh.position.set((Math.random()-.5)*3,0,worldD/2-1.2);world.add(mesh);const available=productDefs.filter(p=>state.products[p.id].unlocked&&state.products[p.id].display>0);const chosen=available.length?available[Math.floor(Math.random()*available.length)]:null;const target=new THREE.Vector3((Math.random()-.5)*worldW*.55,0,(Math.random()-.5)*worldD*.5);customerUnits.push({mesh,target,phase:'shop',timer:3+Math.random()*4,product:chosen?.id||null,wait:0})}
-function sell(c){if(!c.product){toast('A customer left because shelves were empty');return}const p=productDefs.find(x=>x.id===c.product),v=state.products[p.id];if(v.display<=0){toast('Customer could not find their product');return}v.display--;state.cash+=p.price;state.revenue+=p.price;state.sales++;state.totalSales++;state.level=1+Math.floor(state.totalSales/30);toast(`${p.emoji} ${p.name} sold · +${fmt(p.price)}`);if(Math.random()<.32)spawnTrash(c.mesh.position);updateUI()}
-function moveToward(obj,target,speed,dt){const dx=target.x-obj.position.x,dz=target.z-obj.position.z,dist=Math.hypot(dx,dz);if(dist>.15){const step=Math.min(dist,speed*dt),ux=dx/dist,uz=dz/dist;let chosen=null;const dirs=[[ux,uz],[-uz,ux],[uz,-ux]];for(const [vx,vz] of dirs){const nx=obj.position.x+vx*step,nz=obj.position.z+vz*step;const blocked=fixtures.some(o=>Math.abs(nx-o.x)<o.w/2+.32&&Math.abs(nz-o.z)<o.d/2+.32);if(!blocked){const score=Math.hypot(target.x-nx,target.z-nz);if(!chosen||score<chosen.score)chosen={nx,nz,score,vx,vz};}}if(chosen){obj.position.x=chosen.nx;obj.position.z=chosen.nz;obj.rotation.y=Math.atan2(chosen.vx,chosen.vz);const swing=Math.sin(performance.now()*.012)*.32;if(obj.userData.legs){obj.userData.legs[0].rotation.x=swing;obj.userData.legs[1].rotation.x=-swing;}}return false}return true}
-function updateCustomers(dt){for(let i=customerUnits.length-1;i>=0;i--){const c=customerUnits[i];c.timer-=dt;if(c.phase==='shop'){if(moveToward(c.mesh,c.target,1.25,dt)){if(c.timer<=0){c.phase='checkout';c.target.set(worldW*.27,0,worldD/2-2.9);c.timer=2.5}}}else if(c.phase==='checkout'){if(moveToward(c.mesh,c.target,1.6,dt)){if(c.timer<=0){sell(c);c.phase='exit';c.target.set(0,0,worldD/2+1)}}}else if(moveToward(c.mesh,c.target,2.2,dt)){world.remove(c.mesh);customerUnits.splice(i,1);updateUI()}}}
-function makeTruck(){if(truck)world.remove(truck);truck=new THREE.Group();const body=box(truck,0,.75,0,3.7,1.25,1.8,mat(0xf4f6f8));box(truck,0,1.15,.04,2.3,.65,1.7,M.blue);box(truck,1.25,1.15,.94,.75,.72,.08,M.glass);box(truck,-1.25,1.15,.94,.75,.72,.08,M.glass);box(truck,0,.85,.94,2.1,.12,.08,M.white);textPlane(truck,'SUPPLIER',0,1.35,.98,1.7,.32,'#3278e8','#fff',34);for(let x of [-1.25,1.25])for(let z of [-.7,.7])cylinder(truck,x,.28,z,.34,.34,.18,M.black,18).rotation.x=Math.PI/2;truck.position.set(-worldW/2-6,0,-worldD/2+2);world.add(truck)}
-function unloadDelivery(){if(!state.order||state.order.status!=='arrived'){toast('No delivery is waiting');return}const p=productDefs.find(x=>x.id===state.order.id),v=state.products[p.id];const qty=Math.min(state.order.qty,v.capacity-v.stock-v.display);v.stock+=qty;v.unlocked=true;state.delivered+=qty;for(let i=0;i<Math.min(qty,5);i++){const crate=box(world,-2+i*.85,.35,-worldD/2+2,.65,.65,.65,mat(p.color));crate.userData.crate=true}state.order.status='unloaded';toast(`Unloaded ${qty} ${p.name}! Open Inventory to restock shelves.`);if(truck){world.remove(truck);truck=null}updateUI()}
-function restockAll(){let placed=0;for(const p of productDefs){const v=state.products[p.id];if(!v.unlocked)continue;const n=Math.min(v.stock,Math.ceil(v.capacity*.22));v.stock-=n;placed+=n}if(placed){toast(`Placed ${placed} products on shelves`);updateUI()}else toast('No inventory to restock. Order a delivery first.')}
-function interact(){if(state.order&&state.order.status==='arrived'&&player.position.distanceTo(new THREE.Vector3(0,0,-worldD/2+2))<5){unloadDelivery();return}if(player.position.distanceTo(new THREE.Vector3(-worldW/2+2.1,0,worldD/2-3.7))<3){cleanNearby();return}const near=trashMeshes.find(m=>m.position.distanceTo(player.position)<2.5);if(near){world.remove(near);trashMeshes.splice(trashMeshes.indexOf(near),1);state.trash=Math.max(0,state.trash-1);state.cleanliness=Math.min(100,state.cleanliness+8);toast('Trash picked up');updateUI();return}if(player.position.z<-worldD/2+5){orders();return}if(player.position.z>worldD/2-5&&player.position.x>worldW*.1){inventory();return}toast('Explore the store. Use the left menu to manage your business.')}
-buildStore();
-let yaw=Math.PI,pitch=-.25,keys={},locked=false;const collides=(x,z)=>fixtures.some(o=>Math.abs(x-o.x)<o.w/2+.38&&Math.abs(z-o.z)<o.d/2+.38);
-function movePlayer(dt){let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);if(!f&&!s){player.userData.walk=0;return}const speed=(keys.ShiftLeft?7:4.2)*dt,len=Math.hypot(f,s);f/=len;s/=len;const dx=(Math.sin(yaw)*f+Math.cos(yaw)*s)*speed,dz=(Math.cos(yaw)*f-Math.sin(yaw)*s)*speed;let nx=player.position.x+dx,nz=player.position.z+dz;if(!collides(nx,player.position.z))player.position.x=THREE.MathUtils.clamp(nx,-worldW/2+1,worldW/2-1);if(!collides(player.position.x,nz))player.position.z=THREE.MathUtils.clamp(nz,-worldD/2+1,worldD/2-1);player.rotation.y=yaw;player.children[1].rotation.x=Math.sin(performance.now()*.014)*.035}
-renderer.domElement.addEventListener('click',()=>renderer.domElement.requestPointerLock?.());document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.0022;pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0018,-.65,.18)}});document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact()});document.addEventListener('keyup',e=>keys[e.code]=false);
-document.querySelectorAll('[data-move]').forEach(b=>{const code={forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD'}[b.dataset.move];b.addEventListener('touchstart',e=>{e.preventDefault();keys[code]=true});b.addEventListener('touchend',()=>keys[code]=false)});
-let spawnTimer=0,cleanTimer=0,employeeTimer=0,deliveryTimer=0;
-function updateDelivery(dt){if(!state.order||state.order.status!=='transit')return;state.order.timer-=dt;if(!truck)makeTruck();truck.position.x=THREE.MathUtils.lerp(truck.position.x,0,dt*.42);truck.position.z=-worldD/2+2;truck.rotation.y=0;if(state.order.timer<=0){state.order.status='arrived';toast('🚚 Delivery arrived! Go to the back loading dock and press E.');updateUI()}}
-function employeeWork(dt){employeeTimer+=dt;if(employeeTimer<2)return;employeeTimer=0;if(!state.open)return;for(const e of state.employees){if(e.role==='cleaner'&&trashMeshes.length){const m=trashMeshes.shift();world.remove(m);state.trash=Math.max(0,state.trash-1);state.cleanliness=Math.min(100,state.cleanliness+5)}if(e.role==='stock'){for(const p of productDefs){const v=state.products[p.id];if(v.unlocked&&v.stock>0&&v.display<v.capacity){v.stock--;v.display++;break}}}}}
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);movePlayer(dt);spawnTimer+=dt;if(state.open&&spawnTimer>Math.max(4.5,10-state.tier*.8-state.employees.filter(e=>e.role==='security').length*.3)){spawnTimer=0;spawnCustomer()}updateCustomers(dt);updateDelivery(dt);employeeWork(dt);if(state.trash>0&&state.cleanliness<100)state.cleanliness=Math.max(10,state.cleanliness-dt*.025);const target=new THREE.Vector3(player.position.x,player.position.y+1.55,player.position.z);const dir=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));const desired=target.clone().addScaledVector(dir,-6.8);desired.y+=2.5;camera.position.lerp(desired,.12);camera.lookAt(target.clone().addScaledVector(dir,5));renderer.render(scene,camera);if(Math.floor(performance.now()/1500)!==animate.lastTick){animate.lastTick=Math.floor(performance.now()/1500);updateUI()}}
-const clock=new THREE.Clock();animate();updateUI();
-$('modalback').addEventListener('click',e=>{if(e.target===$('modalback'))closeModal()});
-window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-</script>
-</body></html>
+
+<div class="modalback" id="modalback">
+  <div class="modal">
+    <div class="modalhead">
+      <h2 id="modalTitle">Store Overview</h2>
+      <button class="close" id="closeModal">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="https://cloudflare.com"></script>
+<script>
+(() => {
+  // ==========================================
+  // 1. WEB AUDIO SOUND EFFECTS
+  // ==========================================
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function playTone(freq, type = 'sine', duration = 0.12, delay = 0) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
