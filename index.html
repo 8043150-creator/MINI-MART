@@ -1,84 +1,272 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MINI MART</title>
+  <title>MINI MART — 3D First-Person Store Tycoon</title>
   <style>
     * { box-sizing: border-box; }
+    
+    :root {
+      --text-dark: #17243a;
+      --text-muted: #64748b;
+      --primary: #3978f6;
+      --primary-shadow: #2558c4;
+      --mint-tint: #e8faf1;
+      --blue-tint: #eef4ff;
+      --border: #e7eaf1;
+    }
+
     body {
       margin: 0;
+      padding: 40px 20px;
       min-height: 100vh;
-      display: grid;
-      place-items: center;
-      font-family: system-ui, sans-serif;
-      color: #243047;
-      background:
-        radial-gradient(circle at 20% 20%, #d9f5e8, transparent 35%),
-        radial-gradient(circle at 80% 80%, #dce8ff, transparent 35%),
-        #f5f7fc;
-    }
-    .card {
-      width: min(90%, 620px);
-      padding: 55px 30px;
-      text-align: center;
-      background: white;
-      border: 1px solid #e7eaf1;
-      border-radius: 30px;
-      box-shadow: 0 25px 80px #26334b18;
-    }
-    .icon { font-size: 70px; }
-    h1 {
-      margin: 12px 0 5px;
-      font-size: clamp(38px, 8vw, 65px);
-      letter-spacing: -4px;
-      font-weight: 1000;
-    }
-    h1 span { color: #5b8def; }
-    p { color: #718096; font-weight: 700; }
-    .play {
-      display: inline-block;
-      margin-top: 25px;
-      padding: 17px 45px;
-      border-radius: 15px;
-      color: white;
-      background: #5b8def;
-      text-decoration: none;
-      font-weight: 900;
-      font-size: 17px;
-      box-shadow: 0 6px 0 #3d6fc9;
-      transition: .2s;
-    }
-    .play:hover { transform: translateY(-3px); }
-    .features {
       display: flex;
       justify-content: center;
-      flex-wrap: wrap;
-      gap: 9px;
-      margin-top: 30px;
+      align-items: center;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      color: var(--text-dark);
+      line-height: 1.6;
+      background:
+        radial-gradient(circle at 15% 15%, #d9f5e8, transparent 40%),
+        radial-gradient(circle at 85% 85%, #dce8ff, transparent 40%),
+        #f5f7fc;
     }
-    .features span {
-      background: #f1f5fb;
-      padding: 9px 13px;
-      border-radius: 12px;
+
+    .container {
+      width: min(100%, 780px);
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 32px;
+      box-shadow: 0 25px 80px #26334b18;
+      overflow: hidden;
+    }
+
+    .hero {
+      padding: 50px 30px 40px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--mint-tint);
+      color: #16a34a;
       font-size: 12px;
       font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .icon { font-size: 64px; line-height: 1; }
+
+    h1 {
+      margin: 10px 0 8px;
+      font-size: clamp(42px, 8vw, 68px);
+      letter-spacing: -3px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    h1 span { color: var(--primary); }
+
+    .tagline {
+      color: var(--text-muted);
+      font-size: 18px;
+      font-weight: 600;
+      max-width: 500px;
+      margin: 0 auto 28px;
+    }
+
+    .play {
+      display: inline-block;
+      padding: 18px 48px;
+      border-radius: 16px;
+      color: white;
+      background: var(--primary);
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 18px;
+      box-shadow: 0 6px 0 var(--primary-shadow);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .play:hover { 
+      transform: translateY(-3px); 
+      box-shadow: 0 9px 0 var(--primary-shadow);
+    }
+
+    .play:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 var(--primary-shadow);
+    }
+
+    .content { padding: 36px 40px 44px; }
+
+    h2 {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .about-text {
+      color: var(--text-muted);
+      font-size: 15px;
+      margin: 0 0 32px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .step-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+    }
+
+    .step-icon { font-size: 28px; margin-bottom: 8px; }
+    .step-card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 800; }
+    .step-card p { margin: 0; font-size: 13px; color: var(--text-muted); }
+
+    .controls-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 22px;
+      margin-bottom: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .controls-box span kbd {
+      background: white;
+      border: 1px solid #cbd5e1;
+      border-bottom-width: 2px;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-family: inherit;
+      font-size: 12px;
+      margin-right: 4px;
+    }
+
+    .features-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .feature-pill {
+      background: var(--blue-tint);
+      color: var(--text-dark);
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .footer-cta {
+      text-align: center;
+      padding: 24px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .footer-cta a {
+      color: var(--primary);
+      text-decoration: none;
+      margin-left: 6px;
+    }
+
+    @media (max-width: 600px) {
+      .content { padding: 28px 24px; }
     }
   </style>
 </head>
 <body>
-  <main class="card">
-    <div class="icon">🏪</div>
-    <h1>MINI<span>MART</span></h1>
-    <p>Start small. Stock up. Build your supermarket empire.</p>
-    <a class="play" href="game.html">▶ PLAY GAME</a>
-    <div class="features">
-      <span>🛒 Shop simulator</span>
-      <span>💰 Earn money</span>
-      <span>⭐ Upgrade your store</span>
-      <span>📦 Manage stock</span>
+
+  <main class="container">
+    <header class="hero">
+      <div class="badge">3D First-Person Tycoon</div>
+      <div class="icon">🏪</div>
+      <h1>MINI<span>MART</span></h1>
+      <p class="tagline">Step behind the counter in 3D first-person. Unload deliveries, stock shelves, ring up shoppers, and expand your supermarket.</p>
+      <a class="play" href="game.html">▶ PLAY GAME</a>
+    </header>
+
+    <div class="content">
+      <section>
+        <h2>📖 About the Game</h2>
+        <p class="about-text">
+          Welcome to <strong>Mini Mart</strong>, an immersive first-person retail simulator. Walk your store floor in 3D, order wholesale crates to your back supplier dock, carry boxes to restock empty shelves, and scan groceries at the checkout counter. Keep the floors spotless, hire cashiers and stockers, and upgrade your storefront from a corner shop into a bustling mega-mart!
+        </p>
+      </section>
+
+      <section>
+        <h2>⌨️ First-Person Controls</h2>
+        <div class="controls-box">
+          <span><kbd>Click Screen</kbd> Lock Mouse Look</span>
+          <span><kbd>W A S D</kbd> Walk / Strafe</span>
+          <span><kbd>Shift</kbd> Sprint</span>
+          <span><kbd>E</kbd> Pick Up / Stock / Scan</span>
+          <span><kbd>ESC</kbd> Open Menus</span>
+        </div>
+      </section>
+
+      <section>
+        <h2>🕹️ How to Play</h2>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-icon">🚚</div>
+            <h3>1. Order & Unload</h3>
+            <p>Order wholesale goods and pick up delivered crates at the back supplier dock.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-icon">📦</div>
+            <h3>2. Stock & Clean</h3>
+            <p>Look at shelves and press <b>E</b> to restock items, and sweep up trash to keep ratings high.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-icon">🧾</div>
+            <h3>3. Checkout & Expand</h3>
+            <p>Scan items at the register, hire staff to automate tasks, and unlock larger store tiers.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>✨ Store Tycoon Features</h2>
+        <div class="features-list">
+          <div class="feature-pill">👁️ Full First-Person 3D View</div>
+          <div class="feature-pill">📦 Hands-On Box Carrying</div>
+          <div class="feature-pill">👥 Hire Cashiers & Stockers</div>
+          <div class="feature-pill">🏬 3 Store Expansion Tiers</div>
+          <div class="feature-pill">📈 Daily Profit & Expense Tracking</div>
+        </div>
+      </section>
     </div>
+
+    <footer class="footer-cta">
+      Ready to unlock the front doors? <a href="game.html">Start Day 1 now →</a>
+    </footer>
   </main>
+
 </body>
 </html>
