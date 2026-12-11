@@ -53,6 +53,10 @@ canvas{display:block}
 .tile{border:1px solid var(--line);border-radius:13px;padding:12px;background:#fbfcfe}
 .tile strong{display:block;font-size:13px}
 .tile small{display:block;color:var(--muted);font-size:11px;margin:5px 0 9px;line-height:1.4}
+.tile button{background:#3978f6;color:white;border-radius:9px;padding:8px 10px;font-size:11px;font-weight:900}
+.tile button:disabled{opacity:.4}
+.meter{height:7px;background:#edf1f6;border-radius:8px;overflow:hidden;margin:8px 0}
+.meter i{display:block;height:100%;background:#24b484}
 
 .crosshair{position:fixed;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:10px;height:10px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 6px #17243a99;pointer-events:none;transition:transform .1s,border-color .1s}
 .crosshair.active{transform:translate(-50%,-50%) scale(1.45);border-color:#51d6a2;background:rgba(81,214,162,.35)}
@@ -154,8 +158,777 @@ canvas{display:block}
   // ==========================================
   const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   function playTone(freq, type = 'sine', duration = 0.12, delay = 0) {
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+Use code with caution.
+if (audioCtx.state === 'suspended') audioCtx.resume();
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+osc.type = type;
+osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+gain.gain.setValueAtTime(0.08, audioCtx.currentTime + delay);
+gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+osc.start(audioCtx.currentTime + delay);
+osc.stop(audioCtx.currentTime + delay + duration);
+}
+const sfx = {
+pickup: () => { playTone(320, 'triangle', 0.08); playTone(480, 'triangle', 0.1, 0.06); },
+stock:  () => { playTone(520, 'sine', 0.09); },
+cash:   () => { playTone(880, 'sine', 0.1); playTone(1320, 'sine', 0.22, 0.09); },
+clean:  () => { playTone(400, 'triangle', 0.14); }
+};
+// ==========================================
+// 2. GAME STATE & CONFIGURATION
+// ==========================================
+const PRODUCTS = [
+{ id: 'apples', name: 'Fresh Apples',  icon: '🍎', cost: 18, price: 4, boxQty: 8,  color: 0xef4444 },
+{ id: 'milk',   name: 'Organic Milk',  icon: '🥛', cost: 24, price: 6, boxQty: 6,  color: 0xf8fafc },
+{ id: 'bread',  name: 'Artisan Bread', icon: '🍞', cost: 15, price: 5, boxQty: 8,  color: 0xd97706 },
+{ id: 'soda',   name: 'Berry Soda',    icon: '🥤', cost: 20, price: 5, boxQty: 10, color: 0x3b82f6 }
+];
+const TIERS = [
+{ name: 'Small',  size: 16, cost: 0,    maxCustomers: 4,  shelves: 4 },
+{ name: 'Medium', size: 22, cost: 600,  maxCustomers: 7,  shelves: 6 },
+{ name: 'Super',  size: 28, cost: 1400, maxCustomers: 12, shelves: 8 }
+];
+const state = {
+cash: 850,
+day: 1,
+tierIndex: 0,
+isOpen: true,
+cleanliness: 100,
+dailySales: 0,
+dailyRevenue: 0,
+dailyExpenses: 0,
+totalProfit: 0,
+delivery: null,
+staff: { cashier: false, stocker: false },
+carrying: null,
+shelves: [],
+dockCrates: [],
+trashItems: [],
+customers: [],
+checkoutQueue: [],
+activePanel: 'overview'
+};
+// ==========================================
+// 3. THREE.JS FIRST-PERSON SCENE SETUP
+// ==========================================
+const container = document.getElementById('game');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xb9d1e2);
+scene.fog = new THREE.Fog(0xb9d1e2, 18, 48);
+const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 100);
+const player = {
+pos: new THREE.Vector3(0, 1.7, 5),
+yaw: 0,
+pitch: 0,
+speed: 5.5,
+sprintMult: 1.65,
+bobTimer: 0
+};
+camera.position.copy(player.pos);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.85);
+scene.add(hemiLight);
+const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.75);
+dirLight.position.set(10, 18, 12);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.set(1024, 1024);
+scene.add(dirLight);
+// First-person held box mesh attached to camera view
+const handGroup = new THREE.Group();
+const heldBoxMesh = new THREE.Mesh(
+new THREE.BoxGeometry(0.42, 0.32, 0.42),
+new THREE.MeshStandardMaterial({ color: 0xd4a373 })
+);
+heldBoxMesh.position.set(0.38, -0.34, -0.62);
+heldBoxMesh.rotation.set(0.1, -0.25, 0);
+heldBoxMesh.visible = false;
+handGroup.add(heldBoxMesh);
+camera.add(handGroup);
+scene.add(camera);
+const storeGroup = new THREE.Group();
+const interactables = [];
+scene.add(storeGroup);
+// 3D Supplier Delivery Truck outside back dock
+const truckGroup = new THREE.Group();
+const truckCab = new THREE.Mesh(
+new THREE.BoxGeometry(1.8, 1.7, 1.6),
+new THREE.MeshStandardMaterial({ color: 0x3978f6 })
+);
+truckCab.position.set(1.8, 0.95, 0);
+const truckCargo = new THREE.Mesh(
+new THREE.BoxGeometry(3.2, 2.2, 1.9),
+new THREE.MeshStandardMaterial({ color: 0xffffff })
+);
+truckCargo.position.set(-0.6, 1.2, 0);
+truckGroup.add(truckCab, truckCargo);
+truckGroup.visible = false;
+scene.add(truckGroup);
+function buildStore() {
+while (storeGroup.children.length) storeGroup.remove(storeGroup.children[0]);
+interactables.length = 0;
+const tier = TIERS[state.tierIndex];
+const half = tier.size / 2;
+// Floor
+const floor = new THREE.Mesh(
+new THREE.PlaneGeometry(tier.size, tier.size),
+new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.6 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+storeGroup.add(floor);
+const grid = new THREE.GridHelper(tier.size, tier.size, 0xcbd5e1, 0xe2e8f0);
+grid.position.y = 0.01;
+storeGroup.add(grid);
+// Walls
+const wallMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+const trimMat = new THREE.MeshStandardMaterial({ color: 0x3978f6 });
+function makeWall(w, h, d, x, y, z) {
+const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
+m.position.set(x, y, z);
+m.receiveShadow = true;
+storeGroup.add(m);
+}
+// Back wall with dock bay opening
+makeWall(tier.size * 0.35, 3.6, 0.3, -tier.size * 0.325, 1.8, -half);
+makeWall(tier.size * 0.35, 3.6, 0.3, tier.size * 0.325, 1.8, -half);
+makeWall(0.3, 3.6, tier.size, -half, 1.8, 0);
+makeWall(0.3, 3.6, tier.size, half, 1.8, 0);
+// Front wall with customer entrance
+makeWall(tier.size * 0.35, 3.6, 0.3, -tier.size * 0.325, 1.8, half);
+makeWall(tier.size * 0.35, 3.6, 0.3, tier.size * 0.325, 1.8, half);
+const stripe = new THREE.Mesh(new THREE.BoxGeometry(tier.size, 0.35, 0.34), trimMat);
+stripe.position.set(0, 3.2, -half);
+storeGroup.add(stripe);
+// Back Supplier Dock Zone
+const dockZoneMesh = new THREE.Mesh(
+new THREE.BoxGeometry(4.4, 0.08, 2.2),
+new THREE.MeshStandardMaterial({ color: 0xf39a38 })
+);
+dockZoneMesh.position.set(0, 0.04, -half + 1.4);
+dockZoneMesh.userData = { type: 'dock', label: 'Supplier Dock (Order supplies via left menu)' };
+storeGroup.add(dockZoneMesh);
+interactables.push(dockZoneMesh);
+// Checkout Counter
+const counterGroup = new THREE.Group();
+const desk = new THREE.Mesh(
+new THREE.BoxGeometry(2.4, 1.0, 1.1),
+new THREE.MeshStandardMaterial({ color: 0x1e293b })
+);
+desk.position.y = 0.5;
+desk.castShadow = true;
+counterGroup.add(desk);
+const posScreen = new THREE.Mesh(
+new THREE.BoxGeometry(0.45, 0.35, 0.1),
+new THREE.MeshStandardMaterial({ color: 0x3978f6, emissive: 0x1d4ed8, emissiveIntensity: 0.4 })
+);
+posScreen.position.set(-0.5, 1.2, 0);
+counterGroup.add(posScreen);
+counterGroup.position.set(-half + 2.6, 0, half - 2.4);
+desk.userData = { type: 'register', label: 'Checkout Counter' };
+storeGroup.add(counterGroup);
+interactables.push(desk);
+// Display Shelves
+const existingShelves = [...state.shelves];
+state.shelves = [];
+const cols = 2;
+for (let i = 0; i < tier.shelves; i++) {
+const prod = PRODUCTS[i % PRODUCTS.length];
+const col = i % cols;
+const row = Math.floor(i / cols);
+const sx = (col === 0 ? -1 : 1) * (tier.size * 0.22);
+const sz = -half + 4.5 + row * 3.4;
+const shelfGroup = new THREE.Group();
+shelfGroup.position.set(sx, 0, sz);
+const frame = new THREE.Mesh(
+new THREE.BoxGeometry(2.2, 1.7, 0.85),
+new THREE.MeshStandardMaterial({ color: 0x334155 })
+);
+frame.position.y = 0.85;
+frame.castShadow = true;
+frame.receiveShadow = true;
+shelfGroup.add(frame);
+const itemMeshes = [];
+const itemGeo = new THREE.BoxGeometry(0.28, 0.26, 0.28);
+const itemMat = new THREE.MeshStandardMaterial({ color: prod.color });
+for (let slot = 0; slot < 12; slot++) {
+const mesh = new THREE.Mesh(itemGeo, itemMat);
+const level = slot < 6 ? 0.72 : 1.32;
+const idx = slot % 6;
+mesh.position.set(-0.75 + idx * 0.3, level, 0.28);
+shelfGroup.add(mesh);
+itemMeshes.push(mesh);
+}
+const prevStock = existingShelves[i] ? existingShelves[i].stock : 8;
+const shelfData = {
+id: i,
+product: prod,
+stock: prevStock,
+maxStock: 12,
+group: shelfGroup,
+frame,
+itemMeshes
+};
+frame.userData = { type: 'shelf', shelf: shelfData };
+interactables.push(frame);
+storeGroup.add(shelfGroup);
+state.shelves.push(shelfData);
+updateShelfVisuals(shelfData);
+}
+state.dockCrates.forEach(c => {
+storeGroup.add(c.mesh);
+interactables.push(c.mesh);
+});
+state.trashItems.forEach(t => {
+storeGroup.add(t.mesh);
+interactables.push(t.mesh);
+});
+}
+function updateShelfVisuals(shelf) {
+shelf.itemMeshes.forEach((m, idx) => {
+m.visible = idx < shelf.stock;
+});
+}
+// ==========================================
+// 4. FIRST-PERSON CONTROLS & RAYCASTING
+// ==========================================
+const keys = {};
+let isPointerLocked = false;
+renderer.domElement.addEventListener('click', () => {
+if (!document.getElementById('modalback').classList.contains('show')) {
+renderer.domElement.requestPointerLock?.();
+}
+});
+document.addEventListener('pointerlockchange', () => {
+isPointerLocked = document.pointerLockElement === renderer.domElement;
+});
+document.addEventListener('mousemove', (e) => {
+if (!isPointerLocked) return;
+const sensitivity = 0.0022;
+player.yaw -= e.movementX * sensitivity;
+player.pitch -= e.movementY * sensitivity;
+player.pitch = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, player.pitch));
+});
+window.addEventListener('keydown', (e) => {
+keys[e.code] = true;
+if (e.code === 'KeyE') interactWithTarget();
+if (e.code === 'KeyQ') dropCarriedBox();
+});
+window.addEventListener('keyup', (e) => {
+keys[e.code] = false;
+});
+document.querySelectorAll('.mobilepad button').forEach(btn => {
+const dir = btn.dataset.move;
+const map = { forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD' };
+btn.addEventListener('touchstart', (e) => { e.preventDefault(); keys[map[dir]] = true; });
+btn.addEventListener('touchend', (e) => { e.preventDefault(); keys[map[dir]] = false; });
+});
+const raycaster = new THREE.Raycaster();
+raycaster.far = 3.8;
+let currentTarget = null;
+const crosshairEl = document.getElementById('crosshair');
+const promptEl = document.getElementById('prompt');
+function updateRaycast() {
+raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+const hits = raycaster.intersectObjects(interactables, false);
+if (hits.length > 0) {
+currentTarget = hits[0].object.userData;
+crosshairEl.classList.add('active');
+promptEl.classList.add('show');
+if (currentTarget.type === 'shelf') {
+const s = currentTarget.shelf;
+promptEl.textContent = ${s.product.icon} ${s.product.name} (${s.stock}/${s.maxStock}) — ${state.carrying?.id === s.product.id ? 'Press E to Restock' : 'Need matching box'};
+} else if (currentTarget.type === 'crate') {
+const c = currentTarget.crate;
+promptEl.textContent = 📦 ${c.product.icon} ${c.product.name} Box (x${c.qty}) — Press E to Pick Up;
+} else if (currentTarget.type === 'trash') {
+promptEl.textContent = 🗑️ Litter — Press E to Sweep Up;
+} else if (currentTarget.type === 'register') {
+promptEl.textContent = state.checkoutQueue.length > 0
+? 🧾 Checkout (${state.checkoutQueue.length} waiting) — Press E to Scan
+: 🧾 Checkout Counter (No customers waiting);
+} else {
+promptEl.textContent = currentTarget.label || 'Press E';
+}
+} else {
+currentTarget = null;
+crosshairEl.classList.remove('active');
+promptEl.classList.remove('show');
+}
+}
+// ==========================================
+// 5. GAMEPLAY INTERACTIONS
+// ==========================================
+function interactWithTarget() {
+if (!currentTarget) return;
+if (currentTarget.type === 'crate') {
+if (state.carrying) {
+showToast('Hands full! Restock a shelf or press Q to drop.');
+return;
+}
+const crate = currentTarget.crate;
+state.carrying = {
+id: crate.product.id,
+name: crate.product.name,
+icon: crate.product.icon,
+qty: crate.qty,
+color: crate.product.color
+};
+storeGroup.remove(crate.mesh);
+const idx = interactables.indexOf(crate.mesh);
+if (idx > -1) interactables.splice(idx, 1);
+state.dockCrates = state.dockCrates.filter(c => c !== crate);
+sfx.pickup();
+updateHandHUD();
+showToast(Picked up ${crate.product.name} box!);
+} else if (currentTarget.type === 'shelf') {
+const shelf = currentTarget.shelf;
+if (!state.carrying) {
+showToast(Order ${shelf.product.name} crates at the dock to restock.);
+return;
+}
+if (state.carrying.id !== shelf.product.id) {
+showToast(Wrong box! This shelf holds ${shelf.product.name}.);
+return;
+}
+if (shelf.stock >= shelf.maxStock) {
+showToast('Shelf is already full!');
+return;
+}
+const needed = shelf.maxStock - shelf.stock;
+const transfer = Math.min(needed, state.carrying.qty);
+shelf.stock += transfer;
+state.carrying.qty -= transfer;
+updateShelfVisuals(shelf);
+sfx.stock();
+if (state.carrying.qty <= 0) {
+state.carrying = null;
+showToast(Restocked ${shelf.product.name} & recycled empty box!);
+} else {
+showToast(Added +${transfer} ${shelf.product.name} (${state.carrying.qty} left in box));
+}
+updateHandHUD();
+} else if (currentTarget.type === 'register') {
+if (state.checkoutQueue.length === 0) {
+showToast('No customers in checkout line.');
+return;
+}
+const cust = state.checkoutQueue.shift();
+completeCustomerCheckout(cust);
+} else if (currentTarget.type === 'trash') {
+const trash = currentTarget.trash;
+storeGroup.remove(trash.mesh);
+const idx = interactables.indexOf(trash.mesh);
+if (idx > -1) interactables.splice(idx, 1);
+state.trashItems = state.trashItems.filter(t => t !== trash);
+state.cleanliness = Math.min(100, state.cleanliness + 12);
+sfx.clean();
+showToast('Swept up trash! +12% Cleanliness');
+updateHUD();
+}
+}
+function dropCarriedBox() {
+if (!state.carrying) return;
+const prod = PRODUCTS.find(p => p.id === state.carrying.id);
+const forward = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
+spawnDockCrate(prod, state.carrying.qty, player.pos.x + forward.x * 1.1, player.pos.z + forward.z * 1.1);
+state.carrying = null;
+updateHandHUD();
+showToast('Dropped supply box on the floor.');
+}
+function updateHandHUD() {
+const hud = document.getElementById('handHud');
+const lbl = document.getElementById('handLabel');
+if (state.carrying) {
+hud.classList.add('show');
+lbl.textContent = ${state.carrying.icon} ${state.carrying.name} (${state.carrying.qty});
+heldBoxMesh.visible = true;
+heldBoxMesh.material.color.setHex(state.carrying.color);
+} else {
+hud.classList.remove('show');
+heldBoxMesh.visible = false;
+}
+}
+function spawnDockCrate(product, qty, x, z) {
+const mesh = new THREE.Mesh(
+new THREE.BoxGeometry(0.65, 0.5, 0.65),
+new THREE.MeshStandardMaterial({ color: 0xd4a373 })
+);
+mesh.position.set(x, 0.25, z);
+mesh.castShadow = true;
+const crate = { product, qty, mesh };
+mesh.userData = { type: 'crate', crate };
+storeGroup.add(mesh);
+interactables.push(mesh);
+state.dockCrates.push(crate);
+}
+function spawnTrash() {
+const tier = TIERS[state.tierIndex];
+const half = tier.size / 2 - 1.5;
+const x = (Math.random() * 2 - 1) * half;
+const z = (Math.random() * 2 - 1) * half;
+const mesh = new THREE.Mesh(
+new THREE.DodecahedronGeometry(0.2, 0),
+new THREE.MeshStandardMaterial({ color: 0x94a3b8 })
+);
+mesh.position.set(x, 0.14, z);
+const trash = { mesh };
+mesh.userData = { type: 'trash', trash };
+storeGroup.add(mesh);
+interactables.push(mesh);
+state.trashItems.push(trash);
+state.cleanliness = Math.max(20, state.cleanliness - 10);
+}
+// ==========================================
+// 6. CUSTOMER & STAFF AI SIMULATION
+// ==========================================
+function spawnCustomer() {
+const tier = TIERS[state.tierIndex];
+if (!state.isOpen || state.customers.length >= tier.maxCustomers) return;
+const availableShelves = state.shelves.filter(s => s.stock > 0);
+if (availableShelves.length === 0) return;
+const targetShelf = availableShelves[Math.floor(Math.random() * availableShelves.length)];
+const half = tier.size / 2;
+const group = new THREE.Group();
+const body = new THREE.Mesh(
+new THREE.CylinderGeometry(0.28, 0.28, 1.3, 12),
+new THREE.MeshStandardMaterial({ color: Math.floor(Math.random() * 0xffffff) })
+);
+body.position.y = 0.65;
+body.castShadow = true;
+const head = new THREE.Mesh(
+new THREE.SphereGeometry(0.24, 12, 12),
+new THREE.MeshStandardMaterial({ color: 0xfde68a })
+);
+head.position.y = 1.52;
+group.add(body, head);
+group.position.set(0, 0, half - 0.5);
+storeGroup.add(group);
+state.customers.push({
+mesh: group,
+state: 'shopping',
+targetShelf,
+basketValue: 0
+});
+}
+function completeCustomerCheckout(cust) {
+const tip = state.cleanliness >= 80 ? 2 : 0;
+const earned = cust.basketValue + tip;
+state.cash += earned;
+state.dailySales += 1;
+state.dailyRevenue += earned;
+state.totalProfit += earned;
+cust.state = 'leaving';
+sfx.cash();
+showToast(Checked out customer! +$${earned}${tip ? ' (+$2 clean bonus!)' : ''});
+updateHUD();
+}
+let simTimer = 0;
+let staffTimer = 0;
+function updateSimulation(dt) {
+const tier = TIERS[state.tierIndex];
+const half = tier.size / 2;
+// 1. Delivery Truck & Countdown
+if (state.delivery) {
+state.delivery.timer += dt;
+truckGroup.visible = true;
+const progress = Math.min(1, state.delivery.timer / state.delivery.duration);
+truckGroup.position.set(14 * (1 - progress), 0, -half - 1.6);
+if (state.delivery.timer >= state.delivery.duration) {
+state.delivery.items.forEach((item, i) => {
+const prod = PRODUCTS.find(p => p.id === item.id);
+const offset = (i - (state.delivery.items.length - 1) / 2) * 0.85;
+spawnDockCrate(prod, prod.boxQty, offset, -half + 1.4);
+});
+state.delivery = null;
+sfx.pickup();
+showToast('🚚 Delivery truck arrived at the back dock!');
+}
+} else if (truckGroup.visible && state.dockCrates.length === 0) {
+truckGroup.visible = false;
+}
+// 2. Customer Spawning & Litter
+simTimer += dt;
+if (simTimer >= 4.5) {
+simTimer = 0;
+spawnCustomer();
+if (state.isOpen && Math.random() < 0.25 && state.trashItems.length < 6) {
+spawnTrash();
+}
+}
+// 3. Automated Staff
+staffTimer += dt;
+if (staffTimer >= 2.2) {
+staffTimer = 0;
+if (state.staff.cashier && state.checkoutQueue.length > 0) {
+const cust = state.checkoutQueue.shift();
+completeCustomerCheckout(cust);
+}
+if (state.staff.stocker && state.dockCrates.length > 0) {
+const crate = state.dockCrates[0];
+const shelf = state.shelves.find(s => s.product.id === crate.product.id && s.stock < s.maxStock);
+if (shelf) {
+const add = Math.min(shelf.maxStock - shelf.stock, crate.qty);
+shelf.stock += add;
+crate.qty -= add;
+updateShelfVisuals(shelf);
+if (crate.qty <= 0) {
+storeGroup.remove(crate.mesh);
+const idx = interactables.indexOf(crate.mesh);
+if (idx > -1) interactables.splice(idx, 1);
+state.dockCrates.shift();
+}
+}
+}
+}
+// 4. Customer Movement AI
+const regPos = new THREE.Vector3(-half + 2.6, 0, half - 3.6);
+for (let i = state.customers.length - 1; i >= 0; i--) {
+const c = state.customers[i];
+let dest = new THREE.Vector3();
+if (c.state === 'shopping') {
+dest.copy(c.targetShelf.group.position).add(new THREE.Vector3(0, 0, 1.1));
+if (c.mesh.position.distanceTo(dest) < 0.35) {
+if (c.targetShelf.stock > 0) {
+c.targetShelf.stock -= 1;
+updateShelfVisuals(c.targetShelf);
+c.basketValue = c.targetShelf.product.price * (1 + Math.floor(Math.random() * 2));
+c.state = 'queueing';
+state.checkoutQueue.push(c);
+} else {
+c.state = 'leaving';
+}
+}
+} else if (c.state === 'queueing') {
+const qIdx = state.checkoutQueue.indexOf(c);
+dest.copy(regPos).add(new THREE.Vector3(0, 0, -qIdx * 1.1));
+} else if (c.state === 'leaving') {
+dest.set(0, 0, half + 1.5);
+if (c.mesh.position.distanceTo(dest) < 0.5) {
+storeGroup.remove(c.mesh);
+state.customers.splice(i, 1);
+continue;
+}
+}
+const dir = dest.sub(c.mesh.position);
+dir.y = 0;
+if (dir.length() > 0.05) {
+dir.normalize();
+c.mesh.position.addScaledVector(dir, dt * 2.4);
+c.mesh.lookAt(c.mesh.position.clone().add(dir));
+}
+}
+}
+// ==========================================
+// 7. UI, MODALS & DASHBOARD UPDATES
+// ==========================================
+function showToast(msg) {
+const t = document.getElementById('toast');
+t.textContent = msg;
+t.classList.add('show');
+clearTimeout(t._timer);
+t._timer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function updateHUD() {
+document.getElementById('cash').textContent = $${state.cash};
+document.getElementById('tier').textContent = TIERS[state.tierIndex].name;
+document.getElementById('day').textContent = state.day;
+document.getElementById('customers').textContent = state.customers.length;
+if (state.delivery) {
+const pct = Math.min(100, Math.round((state.delivery.timer / state.delivery.duration) * 100));
+document.getElementById('deliveryStatus').textContent = Arriving (${pct}%);
+document.getElementById('deliveryBar').style.width = ${pct}%;
+} else {
+document.getElementById('deliveryStatus').textContent = state.dockCrates.length
+? ${state.dockCrates.length} boxes at dock
+: 'No order';
+document.getElementById('deliveryBar').style.width = state.dockCrates.length ? '100%' : '0%';
+}
+document.getElementById('salesCount').textContent = ${state.dailySales} / 15;
+document.getElementById('salesBar').style.width = ${Math.min(100, (state.dailySales / 15) * 100)}%;
+document.getElementById('cleanliness').textContent = ${state.cleanliness}%;
+document.getElementById('cleanBar').style.width = ${state.cleanliness}%;
+document.getElementById('storeStatus').innerHTML = state.isOpen
+? 🟢 Store is open<br>${state.checkoutQueue.length ? 🧾 ${state.checkoutQueue.length} waiting at register! : 'Supplier dock is at the back of the store.'}
+: 🔴 Store is closed<br>Restock shelves or click End Day.;
+}
+const modalBack = document.getElementById('modalback');
+const modalTitle = document.getElementById('modalTitle');
+const modalBody = document.getElementById('modalBody');
+function openPanel(panel) {
+state.activePanel = panel;
+document.querySelectorAll('.side button').forEach(b => b.classList.toggle('active', b.dataset.panel === panel));
+document.exitPointerLock?.();
+modalBack.classList.add('show');
+if (panel === 'overview') {
+modalTitle.textContent = '🏪 Store Overview';
+modalBody.innerHTML = `
+Walk around in first-person! Click the 3D floor to lock your mouse look, walk up to boxes, shelves, or the checkout counter, and press E to interact.
+Store Tier${TIERS[state.tierIndex].name} Mart (${state.shelves.length} shelves)Max ${TIERS[state.tierIndex].maxCustomers} Shoppers
+Checkout Queue${state.checkoutQueue.length} customers waiting${state.staff.cashier ? 'Auto-Cashier Active' : 'Manual Register'}
+
+; } else if (panel === 'orders') { modalTitle.textContent = '🚚 Order Wholesale Supplies'; modalBody.innerHTML = Crates arrive at the back supplier dock in 6 seconds. Pick them up with E and carry them to matching shelves.+ PRODUCTS.map(p =>
+
+${p.icon} ${p.name} (Box of ${p.boxQty})Wholesale: $${p.cost} · Retail: $${p.price}/item
+<button onclick="window.orderProduct('${p.id}')" ${state.cash < p.cost || state.delivery ? 'disabled' : ''}>Order ($${p.cost})
+
+).join(''); } else if (panel === 'inventory') { modalTitle.textContent = '📦 Shelf Inventory'; modalBody.innerHTML = state.shelves.map(s => 
+
+Shelf #${s.id + 1}: ${s.product.icon} ${s.product.name}Stock: ${s.stock} / ${s.maxStock} units
+${s.stock === 0 ? 'EMPTY' : s.stock < 4 ? 'LOW' : 'STOCKED'}
+
+).join(''); } else if (panel === 'employees') { modalTitle.textContent = '👥 Hire Store Staff'; modalBody.innerHTML = 
+Hire permanent team members to automate daily store tasks.
+🧾 Automated CashierAutomatically scans customer groceries at the checkout counter.
+<button onclick="window.hireStaff('cashier')" ${state.staff.cashier || state.cash < 350 ? 'disabled' : ''}>${state.staff.cashier ? 'Hired ✓' : 'Hire ($350)'}
+
+
+📦 Shelf StockerAutomatically carries delivered dock crates to empty shelves.
+<button onclick="window.hireStaff('stocker')" ${state.staff.stocker || state.cash < 450 ? 'disabled' : ''}>${state.staff.stocker ? 'Hired ✓' : 'Hire ($450)'}
+
+; } else if (panel === 'expansion') { modalTitle.textContent = '🏬 Store Expansion'; const next = TIERS[state.tierIndex + 1]; modalBody.innerHTML = next ? 
+Expand your store footprint to unlock more product aisles and boost shopper capacity.
+Upgrade to ${next.name} Mart
+Expands store to ${next.shelves} shelves and up to ${next.maxCustomers} simultaneous shoppers.
+<button onclick="window.upgradeStore()" ${state.cash < next.cost ? 'disabled' : ''}>Expand ($${next.cost})
+
+:🎉 Your store is already upgraded to the maximum Super Mart size!; } else if (panel === 'cleaning') { modalTitle.textContent = '🧹 Cleaning & Sanitation'; modalBody.innerHTML = 
+Stores with 80%+ cleanliness earn +$2 bonus tips on every checkout! Walk up to litter and press E, or hire a quick deep-clean.
+Current Cleanliness: \(state.cleanliness\){state.trashItems.length} pieces of litter on the floor)
+<button class="primary" onclick="window.deepClean()" ${state.cash < 40 || state.cleanliness === 100 ? 'disabled' : ''}>Instant Deep Clean ($40)
+; } else if (panel === 'finances') { modalTitle.textContent = 📈 Store Finances (Day ${state.day}); modalBody.innerHTML = 
+
+Today's Revenue+$${state.dailyRevenue}
+Today's Expenses-$${state.dailyExpenses}
+Available Cash$${state.cash}
+All-Time Sales$${state.totalProfit}
+
+`;
+}
+}
+window.orderProduct = (id) => {
+const p = PRODUCTS.find(x => x.id === id);
+if (!p || state.cash < p.cost || state.delivery) return;
+state.cash -= p.cost;
+state.dailyExpenses += p.cost;
+state.delivery = { items: [{ id: p.id, qty: p.boxQty }], timer: 0, duration: 6 };
+modalBack.classList.remove('show');
+showToast(Ordered ${p.name}! Truck arriving at back dock in 6s.);
+updateHUD();
+};
+window.hireStaff = (role) => {
+const cost = role === 'cashier' ? 350 : 450;
+if (state.cash < cost || state.staff[role]) return;
+state.cash -= cost;
+state.dailyExpenses += cost;
+state.staff[role] = true;
+openPanel('employees');
+showToast(Hired ${role}!);
+updateHUD();
+};
+window.upgradeStore = () => {
+const next = TIERS[state.tierIndex + 1];
+if (!next || state.cash < next.cost) return;
+state.cash -= next.cost;
+state.dailyExpenses += next.cost;
+state.tierIndex += 1;
+buildStore();
+openPanel('expansion');
+showToast(🎉 Expanded to ${next.name} Mart!);
+updateHUD();
+};
+window.deepClean = () => {
+if (state.cash < 40) return;
+state.cash -= 40;
+state.dailyExpenses += 40;
+state.trashItems.forEach(t => {
+storeGroup.remove(t.mesh);
+const idx = interactables.indexOf(t.mesh);
+if (idx > -1) interactables.splice(idx, 1);
+});
+state.trashItems = [];
+state.cleanliness = 100;
+sfx.clean();
+openPanel('cleaning');
+showToast('✨ Store deep cleaned to 100%!');
+updateHUD();
+};
+document.querySelectorAll('.side button').forEach(btn => {
+btn.addEventListener('click', () => openPanel(btn.dataset.panel));
+});
+document.getElementById('closeModal').addEventListener('click', () => modalBack.classList.remove('show'));
+document.getElementById('orderBtn').addEventListener('click', () => openPanel('orders'));
+document.getElementById('trashBtn').addEventListener('click', () => openPanel('cleaning'));
+document.getElementById('storeBtn').addEventListener('click', (e) => {
+state.isOpen = !state.isOpen;
+e.target.textContent = state.isOpen ? '⏸ Close store' : '▶ Open store';
+showToast(state.isOpen ? 'Store is now OPEN for shoppers!' : 'Store CLOSED to new shoppers.');
+updateHUD();
+});
+document.getElementById('dayBtn').addEventListener('click', () => {
+state.day += 1;
+state.dailySales = 0;
+state.dailyRevenue = 0;
+state.dailyExpenses = 0;
+state.isOpen = true;
+document.getElementById('storeBtn').textContent = '⏸ Close store';
+showToast(☀️ Welcome to Day ${state.day}!);
+updateHUD();
+});
+// ==========================================
+// 8. MAIN FIRST-PERSON ANIMATION LOOP
+// ==========================================
+let lastTime = performance.now();
+function animate(now) {
+requestAnimationFrame(animate);
+const dt = Math.min((now - lastTime) / 1000, 0.1);
+lastTime = now;
+const forward = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
+const right = new THREE.Vector3(Math.cos(player.yaw), 0, -Math.sin(player.yaw));
+const move = new THREE.Vector3();
+if (keys['KeyW'] || keys['ArrowUp']) move.add(forward);
+if (keys['KeyS'] || keys['ArrowDown']) move.sub(forward);
+if (keys['KeyD'] || keys['ArrowRight']) move.add(right);
+if (keys['KeyA'] || keys['ArrowLeft']) move.sub(right);
+if (move.lengthSq() > 0) {
+move.normalize();
+const spd = player.speed * (keys['ShiftLeft'] || keys['ShiftRight'] ? player.sprintMult : 1);
+player.pos.addScaledVector(move, spd * dt);
+const limit = TIERS[state.tierIndex].size / 2 - 0.8;
+player.pos.x = Math.max(-limit, Math.min(limit, player.pos.x));
+player.pos.z = Math.max(-limit, Math.min(limit, player.pos.z));
+player.bobTimer += dt * (keys['ShiftLeft'] ? 14 : 10);
+camera.position.y = 1.7 + Math.sin(player.bobTimer) * 0.045;
+handGroup.position.y = Math.cos(player.bobTimer) * 0.015;
+} else {
+camera.position.y += (1.7 - camera.position.y) * 10 * dt;
+handGroup.position.y += (0 - handGroup.position.y) * 10 * dt;
+}
+camera.position.x = player.pos.x;
+camera.position.z = player.pos.z;
+camera.rotation.order = 'YXZ';
+camera.rotation.y = player.yaw;
+camera.rotation.x = player.pitch;
+updateRaycast();
+updateSimulation(dt);
+updateHUD();
+renderer.render(scene, camera);
+}
+window.addEventListener('resize', () => {
+camera.aspect = window.innerWidth / window.innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(window.innerWidth, window.innerHeight);
+});
+// Boot Game
+buildStore();
+spawnDockCrate(PRODUCTS[0], 8, 0, -6.5);
+updateHUD();
+requestAnimationFrame(animate);
+})();
